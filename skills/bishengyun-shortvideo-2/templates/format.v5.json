@@ -1,0 +1,481 @@
+{
+  "version": "5.13",
+  "canvas": {
+    "w": 720,
+    "h": 1272,
+    "fps": 30,
+    "cfr": true,
+    "upscale": false,
+    "scale_to_1080x1920": 1.5
+  },
+  "z": {
+    "takeover": 1,
+    "media": 2,
+    "fxLayer": 3,
+    "hudWrap": 4,
+    "pipRing": 20,
+    "broll": 25,
+    "cards": 30,
+    "punch": 31,
+    "flash": 34,
+    "caption": 35,
+    "emphSvg": 36,
+    "controls": 50
+  },
+  "safe_bands": {
+    "top": [
+      28,
+      278
+    ],
+    "hud_frame": {
+      "left": 14,
+      "top": 14,
+      "w": 692,
+      "h": 266
+    },
+    "hud_text": {
+      "left": 48,
+      "right": 48,
+      "top": 20,
+      "font_px": 11,
+      "letter_spacing": "0.14em"
+    },
+    "caption_bottom_px": 54,
+    "caption_w": 668
+  },
+  "colors": {
+    "bg": "#0b0e13",
+    "accent": "#2F7DF4",
+    "ink": "#16202e",
+    "amber": "#FF9A3C",
+    "orange": "#FF8A2B",
+    "tech": "#6ec1ff",
+    "hud_text": "rgba(175,215,255,0.86)",
+    "title_chromatic_shadow": "-2px 0 rgba(110,193,255,.55), 2px 0 rgba(255,138,43,.45), 0 6px 22px rgba(0,0,0,.6)",
+    "corner_glow_max_alpha": 0.42,
+    "texture_overlay_max_alpha": 0.14
+  },
+  "fonts": {
+    "sans": "'Microsoft YaHei','PingFang SC','Hiragino Sans GB','Noto Sans CJK SC',sans-serif",
+    "mono": "Consolas,'Cascadia Mono',monospace"
+  },
+  "caption": {
+    "font_px": 42,
+    "min_font_px": 24,
+    "font_step_px": 2,
+    "weight": 900,
+    "line_height": 1.26,
+    "max_lines": 2,
+    "max_chars_per_line": 15,
+    "max_height_px": 142,
+    "padding": "12px 14px",
+    "radius_px": 14,
+    "break_mode": "punct_balance_then_safe_cut",
+    "nowrap_forbidden": true,
+    "protect_words": [
+      "毕昇云",
+      "图文广告",
+      "广告店",
+      "加工厂",
+      "设计师",
+      "短视频",
+      "门店",
+      "客户",
+      "设备",
+      "业务",
+      "团队",
+      "成本",
+      "效率",
+      "规模",
+      "方向",
+      "建议",
+      "问题",
+      "资源",
+      "行业",
+      "标识",
+      "展厅",
+      "会务",
+      "文化墙",
+      "目视化",
+      "报价",
+      "方案",
+      "营业额",
+      "利润",
+      "同行",
+      "2027",
+      "2026"
+    ]
+  },
+  "layout_recipes": [
+    {
+      "id": "impact-pop",
+      "variant": "hero",
+      "semantics": [
+        "question",
+        "conclusion"
+      ]
+    },
+    {
+      "id": "warning-shake",
+      "variant": "warn",
+      "semantics": [
+        "warning"
+      ]
+    },
+    {
+      "id": "compare-split",
+      "variant": "versus",
+      "semantics": [
+        "compare"
+      ]
+    },
+    {
+      "id": "counter-roll",
+      "variant": "number",
+      "semantics": [
+        "number"
+      ]
+    },
+    {
+      "id": "connector-flow",
+      "variant": "flow",
+      "semantics": [
+        "process",
+        "causality"
+      ]
+    },
+    {
+      "id": "stagger-list",
+      "variant": "list",
+      "semantics": [
+        "list"
+      ]
+    },
+    {
+      "id": "focus-frame",
+      "variant": "focus",
+      "semantics": [
+        "focus_question"
+      ]
+    },
+    {
+      "id": "approval-stamp",
+      "variant": "stamp",
+      "semantics": [
+        "result"
+      ]
+    },
+    {
+      "id": "doc-mark",
+      "variant": "doc",
+      "semantics": [
+        "verify",
+        "result"
+      ]
+    },
+    {
+      "id": "key-card",
+      "variant": "keys",
+      "semantics": [
+        "list",
+        "result"
+      ]
+    },
+    {
+      "id": "paper-strip",
+      "variant": "strip",
+      "semantics": [
+        "result",
+        "opening"
+      ]
+    }
+  ],
+  "motion_timing": {
+    "enter_max_s": 0.5,
+    "exit_s": [
+      0.2,
+      0.3
+    ],
+    "exit_formula": "max(s+0.55, e-0.32)",
+    "tight_exit_offset_s": 0.58,
+    "breathe_min_stay_s": 1.4
+  },
+  "takeover": {
+    "min_duration_s": 3,
+    "layouts": {
+      "grid": "<=4 items, 2x2 panels (h246)",
+      "rows": "2-5 items",
+      "deck": "3 items, 628x300 3D card stack (rotateY 74->0) + status chips (grid, two-state same cell)",
+      "orbit": "3-5 items, 260x62 pills on ellipse rx196/ry226 around 152px hub + dashed rings + links",
+      "terminal": "2-3 items, terminal window typewriter lines + amber check marks + cursor blink",
+      "poster": "2-3 items, 140px lines, outline text (-webkit-text-stroke) -> solid fill clip reveal + amber underline; fs=min(112,floor(540/maxLen))"
+    },
+    "reveal_source": "edit/word-timeline.json first-char startMs/1000 of the item label (never guess)",
+    "title_rule": "takeover title must not repeat any item label (dup on screen, worst in poster)",
+    "timeline": {
+      "ring_pop_offset_s": 0.46,
+      "card_stagger_s": 0.04,
+      "reveal_floor_offset_s": 0.65,
+      "footer_after_last_s": 0.55,
+      "footer_lead_s": 0.4,
+      "exit_lead_s": 0.58
+    },
+    "fx_opacity_during": 0
+  },
+  "fx_gating": {
+    "fx_node_ratio": 0.33,
+    "rule": "about 1/3 nodes; gaps of 2-4 nodes",
+    "example_nodes": [
+      "motion-001",
+      "motion-006",
+      "motion-009",
+      "motion-012",
+      "motion-014",
+      "motion-017",
+      "motion-022",
+      "motion-024"
+    ]
+  },
+  "motion_sources": [
+    {
+      "repo": "rough-stuff/rough-notation",
+      "license": "MIT",
+      "use": "sketchLine/sketchEllipse -> deterministic SVG path"
+    },
+    {
+      "repo": "animate-css/animate.css",
+      "license": "MIT",
+      "use": "rubberBand/jello/tada keyframe tables"
+    },
+    {
+      "repo": "2boysfromtown/hyperframes-motion",
+      "license": "MIT",
+      "use": "easing/reveal timing reference"
+    },
+    {
+      "repo": "iart-ai/kinetic-typography-skills",
+      "license": "MIT",
+      "use": "per-char stagger params"
+    },
+    {
+      "repo": "i-amraj/gsap-reveals",
+      "license": "MIT",
+      "use": "reveal timeline reference"
+    },
+    {
+      "repo": "iart-ai/motion-skills",
+      "license": "MIT",
+      "use": "method reference only"
+    },
+    {
+      "repo": "codrops/3DStackMotion",
+      "license": "MIT",
+      "use": "3D card stack -> takeover layout deck"
+    },
+    {
+      "repo": "nexu-io/motion-anything",
+      "license": "Apache-2.0",
+      "use": "typewriter-multi + shiny-text -> takeover layouts terminal + sheen"
+    },
+    {
+      "repo": "codrops/Theodore",
+      "license": "MIT",
+      "use": "big-type poster rows -> takeover layout poster"
+    },
+    {
+      "repo": "codrops/OnScrollTypographyAnimations",
+      "license": "MIT",
+      "use": "outline-to-solid clip reveal -> poster ps-outline/ps-fill"
+    },
+    {
+      "repo": "codrops/LineTypeEffect",
+      "license": "MIT",
+      "use": "line/underline typography -> poster underline, deck meta rows"
+    },
+    {
+      "repo": "GovinduSasanka/opus-motion-library",
+      "license": "MIT",
+      "use": "doc-mark / key-card / paper-strip / b-roll sheen techniques re-implemented in HTML/CSS/GSAP (see NOTICE-opus-motion.md)"
+    }
+  ],
+  "skill_version": "3.6.0",
+  "broll": {
+    "min_items": 0,
+    "default_seconds": 2.4,
+    "default_budget": 0.12,
+    "opening_safe_s": 2.4
+  },
+  "variation": "check_episode_diff.py v3: 10-dim fingerprint (opening_form, motion_sequence, takeover_layouts, broll_assets, cover_layout, bgm, rhythm, sfx_density, sfx_palette, footage_ratio) + style_id; >=5 dims differ AND style differs; baseline insufficient not a failure; qa/episode_history.json last 10",
+  "brand": "brand.json",
+  "pip": "自动按母版抽帧估算，可通过 takeover.json 的 pip 覆盖",
+  "audio": "默认原声，可混入已有且有权使用的本地音轨",
+  "qa_gates": [
+    "帧数、音轨包数、时长、黑屏、静止连续段、画面比对",
+    "画中画活动、同秒对照、人脸取景",
+    "批准版本与渲染版本一致、工程复核",
+    "sfx_bus_report ok==events 且 sfx_verify 全部有信号",
+    "check_episode_diff: ≥5/10 内容指纹不同且风格不同于上期",
+    "content_brief 五问齐全（studio render 硬门）"
+  ],
+  "style": {
+    "file": "preview/style.json",
+    "library": "templates/styles.json",
+    "script": "scripts/style.py",
+    "rotation": "content-first: style.py recommend(text) scores each pack's content_fit against the SRT; pick best non-previous (chosen_by='content', recommend[] + matched words recorded); fallback to most-different/LRU when the script has no signal; --style overrides",
+    "controls": [
+      "opening.mode (bigtext|question|card)",
+      "recipes per semantic (round-robin)",
+      "takeover.layouts map + min_gap_s",
+      "fx_stride",
+      "broll.budget/seconds",
+      "sfx palette",
+      "cover.layout",
+      "bgm.suggest/gain_db"
+    ],
+    "hard_gate": "check_episode_diff.py: >=5/10 fingerprint dims differ AND style_id != previous; same style -> FAIL",
+    "packs": 6,
+    "theme_support": "night (default) | cream (paper background, rounded card PIP bottom-right, white cards/red stamps)",
+    "judge": {
+      "script": "scripts/style.py",
+      "cli": "style.py --project <proj> --recommend  |  --text '<script>'",
+      "fields": "chosen_by(content|manual|auto), reason, recommend[{style_id,name,raw,hits,label}], content_chars",
+      "rule": "keyword weighted score minus avoid-word penalty; never the previous episode's style; all scores 0 → structural rotation"
+    }
+  },
+  "sfx": {
+    "plan": "scripts/build_sfx_plan.py",
+    "synth": "scripts/sfx_synth.py",
+    "mix": "scripts/make_audio.py",
+    "plan_schema": "bishengyun-sfx-plan-v2",
+    "report_schema": "bishengyun-sfx-bus-v1",
+    "kinds": [
+      "tick",
+      "soft_tick",
+      "pop",
+      "whoosh",
+      "whoosh_big",
+      "impact",
+      "vs",
+      "riser",
+      "stomp",
+      "chime",
+      "ding",
+      "success",
+      "qpop",
+      "wobble",
+      "marker",
+      "shutter",
+      "slam"
+    ],
+    "budget": {
+      "min_gap_s": "style (>=0.36)",
+      "max_per_0_5s": 3,
+      "max_per_1_0s": 6
+    },
+    "occlusion": "events in punch/broll windows dropped per-event except the window owner; dropped[] logged",
+    "closing": "only punch closing=true, time-last, end >= duration-2.5 -> style.sfx.closing kind",
+    "style_params": [
+      "tick_pitch",
+      "chord_pitch",
+      "gain_scale",
+      "chip_kind",
+      "chip_step",
+      "hero",
+      "number",
+      "stamp",
+      "takeover_enter",
+      "takeover_item",
+      "takeover_footer",
+      "question",
+      "broll",
+      "emphasis",
+      "closing"
+    ],
+    "verify": "sfx_bus_report.json: per-cue 0-0.35s RMS vs expected (>= exp-2dB), ok==events; make_audio also checks signal-only"
+  },
+  "content_brief": {
+    "file": "preview/content_brief.json",
+    "template": "templates/content_brief.template.json",
+    "required": [
+      "audience",
+      "pain",
+      "emotion",
+      "contrast",
+      "reason_to_watch"
+    ],
+    "gate": "core.validate warns; studio render refuses until all five non-empty"
+  },
+  "changelog": {
+    "5.6": "3.1.0: style packs (5) + rotation + sfx palette/pitch + sfx_synth.py + content_brief gate + 10-dim fingerprint hard gate + studio audio",
+    "5.7": "3.2.0: ip_guard (IP-only: pitch + prompt regex), tighten (pause >0.38s -> 0.28s + SRT retime), beauty (face-aware retouch, default 0.55) in studio init; references/08",
+    "5.8": "3.2.1: approx_words (synthetic word axis), detect_sequence (non-ordinal sequential enumeration takeover), asset_fetch curl HTTP, export includes prep/ip_guard",
+    "5.9": "3.3.0: caption emphasis ported to HyperFrames marker-highlight strokes (highlight/circle/underline/scribble), deterministic getTotalLength dash draw, tuned for caption legibility; NOTICE-hyperframes.md",
+    "5.10": "3.4.0: 6th style pack cream_editorial (theme=cream; recipes section-head/check-chips/stamp-slam; callout emphasis; rounded bottom-right PIP); content-first style judging (style.py recommend + chosen_by=content + recommend[]); render G8/compare_pip support rounded PIP; core.validate allows section-head overlay",
+    "5.11": "3.5.0: opus-motion-library (MIT) ports as 3 new recipes — doc-mark (paper evidence card: red ellipse + marker wipe + red block slam), key-card (paragraph *key phrase* marker wipes + 记住这句 box), paper-strip (unrolling paper strips + red seal); b-roll light sweep per photo; cream rounded PIP bottom 146→208 (clears 2-line captions); pip_match skips shrink-in (<1.15s) and b-roll windows",
+    "5.12": "3.5.1: dark-theme guard — core.validate warns when cream-only recipes (section-head/check-chips/stamp-slam/doc-mark/key-card/paper-strip) are used on non-cream packs (they intrude the footage_match face crop 60..660 x 300..750; ep2 v1 failed at 81.2%, v2 with top-band recipes 99.6%); check_episode_diff fix: directory-sourced prev episode now merges top-level fp (was always 基线不足)",
+    "5.13": "3.6.0: koubou-video-edit (MIT) lessons — gaps.py semantic gaps; tighten --protect; studio init --gap-policy natural|tight|off; subs_align.py; caption hot_words; make_audio voice-master + -16 LUFS target + balance gate; avcheck.py A/V sync; references/11-koubou-lessons.md; NOTICE-koubou.md"
+  },
+  "brand_identity": {
+    "speaker": "高龙",
+    "role": "毕昇云图文广告品牌创始人",
+    "badge": "320+ 家门店",
+    "note": "IP 名称只用高龙，旧称不再使用"
+  },
+  "source_guard": {
+    "ip_guard": "scripts/ip_guard.py — f0 median: ip 85-195Hz (male) / other 195-330Hz (female lead-read); prompt regex 再说一遍|下一句|结个尾|就上次那个|看镜头|开始录; --edl mode exits 1 if any other/prompt row; --strict for segments",
+    "tighten": "scripts/tighten.py — silencedetect -32dB; pauses > max_pause (0.38s) shortened to keep (0.28s); frame-accurate re-cut; SRT/word timeline retimed",
+    "beauty": "scripts/beauty.py — largest Haar frontal face only -> ellipse mask (face+chin+neck) with gaussian feather -> bilateral (k=0.62*s) + Y lift 7.5%*s + warm Cr/Cb; background untouched",
+    "studio_init_defaults": {
+      "beauty": 0.55,
+      "max_pause": 0.38,
+      "keep_pause": 0.28,
+      "record": "edit/prep.json"
+    },
+    "approx_words": "scripts/approx_words.py — SRT -> char-proportional word axis, synthetic:true, error ~±0.1s; studio init auto-generates when --words absent (--no-approx-words off)",
+    "takeover_detection": "planner.detect_board (ordinal 第一类…) + planner.detect_sequence (non-ordinal '怎么…的' steps chain -> grid/rows board, labels from speech, reveals from word axis, gap>=0.45s)"
+  },
+  "emphasis_marker": {
+    "source": "HyperFrames registry/components/marker-highlight (Apache-2.0, Copyright HeyGen; NOTICE-hyperframes.md)",
+    "styles": [
+      "highlight",
+      "circle",
+      "underline",
+      "scribble",
+      "callout"
+    ],
+    "mechanic": "fixed viewBox path stretched into word box via preserveAspectRatio=none; SVG getTotalLength + strokeDashoffset; updateEmph(t) deterministic; default dur 0.55",
+    "boxes": "fractions of word bbox [left, top, width, height]: highlight [-0.03,0.14,1.06,0.76]; circle [-0.13,-0.26,1.26,1.52]; underline [-0.02,0.92,1.05,0.22]; scribble [-0.02,0.12,1.04,0.76]",
+    "tuning": "scribble sw 2.6 op 0.45 (default 5/0.65 occludes caption text; tried 4.2/0.42 band, 3.4/0.30 too faint); underline sw 6; circle sw 3.2; highlight sw 26 op 0.5 color #6EC1FF",
+    "not_ported": "settle pop scale bounce",
+    "item_fields": "punch.json emphasis items: {cap, idx, phrase, style, color?, start, dur, end}; style in the 4 marker styles uses marker strokes; 'box' keeps the legacy rect",
+    "callout": "emphasis {style:'callout', label:'…', dir:'br|bl|tr|tl'} → red ellipse + elbow leader + arrow head + KaiTi label with white halo; sub-timeline over dur (default 0.9s): ellipse 0–0.46, leader 0.40–0.64, head 0.56–0.70, label 0.62–0.88. Captions sit at the bottom: use dir tr/tl so the label points above the caption bar; br auto-flips to bl when it would overflow the right edge"
+  },
+  "theme_cream": {
+    "pack": "cream_editorial 奶油编辑",
+    "palette": {
+      "paper": "#F4EEE4",
+      "ink": "#1E1F22",
+      "red": "#E5533A",
+      "yellow": "#FFC974",
+      "green": "#57B54A",
+      "card": "#FFFFFF",
+      "muted": "#6B6459"
+    },
+    "media": "full-frame video sits in a white-bordered rounded card inset 14px on paper; during takeover the speaker shrinks into a rounded card PIP bottom-right (w 216 × h 310, bottom 208 since 3.5.0 — was 146, raised so the 2-line caption bar never covers the PIP, round 26, 4px white ring); clipPath inset(cy-hh 720-(cx+hw) 1272-(cy+hh) cx-hw round 26), hh=1.15r hw=0.80r",
+    "hidden_layers": "#fxLayer #hudWrap #flash hidden; captions stay a dark bar with red underline",
+    "recipes": {
+      "section-head": "overlay header: red Arial Black number (from preview_body '01|sub' or node id) + ink headline with *keyword* yellow marker sweep + muted subline; wrapped in a paper card (rgba(248,243,234,.96)); may span later nodes (validate allows overlap)",
+      "check-chips": "white rounded chips with green ✓ cascading diagonally: x 56+82i, y 330+108i; preview_body '进场|拆门头|还原现场|保证营业'; optional preview_title as small head; pop-in 0.10+0.24i (back.out)",
+      "stamp-slam": "red tilted stamp blocks (preview_title ≤ 6 chars, font auto-fit ≤100px) slamming 1.42×(-19°,y-58) → 0.90(-8.4°) → 1.05 → 1.0(-8°) at s+0.04..s+0.36; black wavy underline drawn s+0.26..s+0.60; tilt idle +1.4° when held",
+      "callout": "emphasis style callout",
+      "pip": "rounded bottom-right PIP",
+      "restyled": "hero (white card), counter-roll (red numeral), focus-frame (white panel red brackets), stagger-list (white rows red edge), approval-stamp (red seal), takeover rows/grid (white cards, red indexes, paper bg), punch (ink text)",
+      "doc-mark": "paper evidence sheet (tilt -2.2°) + red hand-drawn ellipse around preview_title + red marker bar wiping line 1 + red block slamming a big word (preview_unit); preview_body lines split by '|'; works on all themes (red accent)",
+      "key-card": "white reading card whose *key phrases* in preview_body get marker wipes (yellow #FFD35C / peach #FFB9A6 alternating) then a '记住这句' box (red border in cream, blue in dark) rises with a lightbulb and preview_title",
+      "paper-strip": "1-2 cream paper strips (preview_title split by '|', KaiTi, 56/48/42/36px by length) unrolled left→right via clip-path at s+i*0.34s, then a red square seal (preview_body first char, default 毕) stamps at the last strip's bottom-right corner"
+    },
+    "sfx": "chip_kind pop; stamp stomp+chime; takeover_enter whoosh only; section whoosh+pop; chips pop per chip at s+0.10+0.24i",
+    "gate_note": "cream-only recipes (section-head / check-chips / stamp-slam / doc-mark / key-card / paper-strip) stay inside the face-compare crop only under theme=cream; on dark themes footage_match crop 600x450+60+300 rejects them (observed 81.2% on ep2 v1) -> core.validate warns"
+  },
+  "koubou_lessons": "3.6.0 (MIT, lishanglong90/koubou-video-edit): gaps.py = word-axis semantic gaps + in-gap noise seconds (qa/gaps.json); tighten --protect / studio --gap-policy natural (only pauses >=1.0s cut to 0.42s); subs_align.py = lines.txt difflib char-align to word axis + readability notes (<=15 chars/line, <=9 chars/s); punch.json hot_words = caption hot-word highlight (one per line, emphasis wins); make_audio: voice-master soft chain (HP 70 + EQ 220/380/3000/8500 + 2-stage comp + deesser) + target -16 LUFS (linear gain, limiter 0.83 with AAC headroom) + voice-vs-bed margin report (gate median >=12 dB); avcheck.py = decode errors, true peak, cross-correlation A/V sync (±1 frame), black/freeze info-only. NOT ported: page-screenshot cards / video zoom (would break footage_match crop y300-750), sample-based music, ISNet cover matting, landscape layout"
+}

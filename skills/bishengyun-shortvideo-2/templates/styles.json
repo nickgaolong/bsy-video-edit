@@ -1,0 +1,783 @@
+{
+  "schema": "bishengyun-styles-v1",
+  "note": "每期风格包（动效/版式/接管/素材/音效/封面/配乐/主题一体化）。6 套：tech_pulse / warm_story / sharp_contrast / clean_minimal / bold_poster / cream_editorial。studio plan 先按口播内容用 content_fit 打分推荐（chosen_by=content），相邻两期不得同风格；也可 --style <id> 手动指定。",
+  "styles": [
+    {
+      "id": "tech_pulse",
+      "name": "科技脉冲",
+      "mood": "快节奏、干货拆解、AI/工具/效率类",
+      "opening": {
+        "mode": "bigtext",
+        "kicker": "毕昇云 · 经营快讯"
+      },
+      "question_mode": "punch",
+      "closing": {
+        "mode": "bigtext",
+        "kicker": "毕昇云 · 一句话"
+      },
+      "recipes": {
+        "warning": [
+          "warning-shake",
+          "impact-pop"
+        ],
+        "number": [
+          "counter-roll"
+        ],
+        "question": [
+          "focus-frame",
+          "impact-pop"
+        ],
+        "list": [
+          "stagger-list"
+        ],
+        "result": [
+          "approval-stamp"
+        ]
+      },
+      "takeover": {
+        "layouts": {
+          "2": "poster",
+          "3": "deck",
+          "4": "grid",
+          "5": "rows"
+        },
+        "min_gap_s": 12
+      },
+      "fx_stride": 3,
+      "broll": {
+        "budget": 0.12,
+        "seconds": 2.4
+      },
+      "sfx": {
+        "tick_pitch": 1.0,
+        "chord_pitch": 1.0,
+        "gain_scale": 1.0,
+        "min_gap": 0.1,
+        "chip_kind": "tick",
+        "chip_step": 1,
+        "warn_whoosh": true,
+        "hero": [
+          "whoosh",
+          "pop",
+          "soft_tick"
+        ],
+        "number": [
+          "impact",
+          "ding"
+        ],
+        "flow_highlight": "soft_tick",
+        "list_chip": "tick",
+        "focus_whoosh": true,
+        "stamp": [
+          "stomp",
+          "chime"
+        ],
+        "takeover_enter": [
+          "riser",
+          "whoosh_big"
+        ],
+        "takeover_item": "tick",
+        "takeover_footer": "ding",
+        "question": [
+          "qpop",
+          "wobble"
+        ],
+        "emphasis": "marker",
+        "broll": [
+          "shutter",
+          "soft_tick"
+        ],
+        "closing": "success"
+      },
+      "cover": {
+        "layout": "top"
+      },
+      "bgm": {
+        "suggest": "bgm_inspired_kevinmacleod.mp3",
+        "gain_db": -19
+      },
+      "content_fit": {
+        "label": "AI/工具/效率/数字",
+        "keywords": [
+          "AI",
+          "人工智能",
+          "大模型",
+          "模型",
+          "工具",
+          "效率",
+          "自动化",
+          "系统",
+          "软件",
+          "平台",
+          "数字人",
+          "提示词",
+          "接口",
+          "插件",
+          "功能",
+          "上线",
+          "剪映",
+          "算法",
+          "智能体",
+          "批量",
+          "模板",
+          "工作流",
+          "GEO",
+          "搜索"
+        ],
+        "avoid": [
+          "加盟",
+          "大课",
+          "报名"
+        ]
+      }
+    },
+    {
+      "id": "warm_story",
+      "name": "故事暖调",
+      "mood": "门店/客户故事、经验复盘、偏柔和",
+      "opening": {
+        "mode": "question",
+        "kicker": "毕昇云 · 门店故事"
+      },
+      "question_mode": "card",
+      "closing": {
+        "mode": "bigtext",
+        "kicker": "毕昇云 · 记住了"
+      },
+      "recipes": {
+        "warning": [
+          "impact-pop",
+          "warning-shake"
+        ],
+        "number": [
+          "impact-pop"
+        ],
+        "question": [
+          "focus-frame"
+        ],
+        "list": [
+          "connector-flow",
+          "stagger-list"
+        ],
+        "result": [
+          "approval-stamp",
+          "impact-pop"
+        ]
+      },
+      "takeover": {
+        "layouts": {
+          "2": "terminal",
+          "3": "orbit",
+          "4": "rows",
+          "5": "rows"
+        },
+        "min_gap_s": 16
+      },
+      "fx_stride": 4,
+      "broll": {
+        "budget": 0.1,
+        "seconds": 2.6
+      },
+      "sfx": {
+        "tick_pitch": 0.94,
+        "chord_pitch": 0.94,
+        "gain_scale": 0.92,
+        "min_gap": 0.12,
+        "chip_kind": "soft_tick",
+        "chip_step": 1,
+        "warn_whoosh": false,
+        "hero": [
+          "pop"
+        ],
+        "number": [
+          "soft_tick",
+          "ding"
+        ],
+        "flow_highlight": "tick",
+        "list_chip": "soft_tick",
+        "focus_whoosh": false,
+        "stamp": [
+          "impact",
+          "chime"
+        ],
+        "takeover_enter": [
+          "whoosh_big"
+        ],
+        "takeover_item": "soft_tick",
+        "takeover_footer": "pop",
+        "question": [
+          "pop",
+          "wobble"
+        ],
+        "emphasis": "tick",
+        "broll": [
+          "shutter",
+          "marker"
+        ],
+        "closing": "chime"
+      },
+      "cover": {
+        "layout": "bottom"
+      },
+      "bgm": {
+        "suggest": "bgm_braindance_kevinmacleod.mp3",
+        "gain_db": -20
+      },
+      "content_fit": {
+        "label": "创业经历/客户故事/过程",
+        "keywords": [
+          "2015",
+          "当年",
+          "那时候",
+          "我记得",
+          "创业",
+          "第一家",
+          "一开始",
+          "后来",
+          "客户",
+          "老板",
+          "师傅",
+          "兄弟",
+          "门店",
+          "济南",
+          "西站",
+          "过程",
+          "故事",
+          "干活",
+          "手艺",
+          "十年",
+          "经历"
+        ],
+        "avoid": [
+          "测评",
+          "实测",
+          "避坑"
+        ]
+      }
+    },
+    {
+      "id": "sharp_contrast",
+      "name": "硬核对撞",
+      "mood": "观点/打假/反常识、对比强、鼓点重",
+      "opening": {
+        "mode": "bigtext",
+        "kicker": "毕昇云 · 认知拆解"
+      },
+      "question_mode": "punch",
+      "closing": {
+        "mode": "bigtext",
+        "kicker": "毕昇云 · 结论"
+      },
+      "recipes": {
+        "warning": [
+          "warning-shake"
+        ],
+        "number": [
+          "counter-roll",
+          "impact-pop"
+        ],
+        "question": [
+          "impact-pop"
+        ],
+        "list": [
+          "stagger-list"
+        ],
+        "result": [
+          "approval-stamp"
+        ]
+      },
+      "takeover": {
+        "layouts": {
+          "2": "terminal",
+          "3": "deck",
+          "4": "grid",
+          "5": "rows"
+        },
+        "min_gap_s": 10
+      },
+      "fx_stride": 2,
+      "broll": {
+        "budget": 0.08,
+        "seconds": 2.4
+      },
+      "sfx": {
+        "tick_pitch": 1.06,
+        "chord_pitch": 1.06,
+        "gain_scale": 1.08,
+        "min_gap": 0.08,
+        "chip_kind": "tick",
+        "chip_step": 1,
+        "warn_whoosh": true,
+        "hero": [
+          "whoosh",
+          "pop"
+        ],
+        "number": [
+          "impact",
+          "ding"
+        ],
+        "flow_highlight": "soft_tick",
+        "list_chip": "tick",
+        "focus_whoosh": true,
+        "stamp": [
+          "stomp",
+          "chime"
+        ],
+        "takeover_enter": [
+          "riser",
+          "whoosh_big"
+        ],
+        "takeover_item": "tick",
+        "takeover_footer": "ding",
+        "question": [
+          "qpop",
+          "wobble"
+        ],
+        "emphasis": "marker",
+        "broll": [
+          "shutter",
+          "soft_tick"
+        ],
+        "closing": "success"
+      },
+      "cover": {
+        "layout": "top"
+      },
+      "bgm": {
+        "suggest": "bgm_realizer_kevinmacleod.mp3",
+        "gain_db": -20
+      },
+      "content_fit": {
+        "label": "反常识/纠错/对撞",
+        "keywords": [
+          "别",
+          "千万别",
+          "错了",
+          "误区",
+          "真相",
+          "其实",
+          "根本",
+          "反而",
+          "不是",
+          "心态",
+          "认知",
+          "多数人",
+          "大家以为",
+          "白",
+          "亏",
+          "心疼",
+          "醒醒",
+          "不对",
+          "想错"
+        ],
+        "avoid": [
+          "大课",
+          "报名"
+        ]
+      }
+    },
+    {
+      "id": "clean_minimal",
+      "name": "极简原声",
+      "mood": "避坑清单/干货口播，原声优先、音效稀疏",
+      "opening": {
+        "mode": "card",
+        "kicker": "毕昇云 · 避坑"
+      },
+      "question_mode": "card",
+      "closing": {
+        "mode": "none",
+        "kicker": ""
+      },
+      "recipes": {
+        "warning": [
+          "impact-pop"
+        ],
+        "number": [
+          "counter-roll"
+        ],
+        "question": [
+          "focus-frame"
+        ],
+        "list": [
+          "stagger-list"
+        ],
+        "result": [
+          "impact-pop"
+        ]
+      },
+      "takeover": {
+        "layouts": {
+          "2": "poster",
+          "3": "orbit",
+          "4": "rows",
+          "5": "rows"
+        },
+        "min_gap_s": 18
+      },
+      "fx_stride": 4,
+      "broll": {
+        "budget": 0.08,
+        "seconds": 2.2
+      },
+      "sfx": {
+        "tick_pitch": 0.9,
+        "chord_pitch": 0.9,
+        "gain_scale": 0.85,
+        "min_gap": 0.2,
+        "chip_kind": "soft_tick",
+        "chip_step": 2,
+        "warn_whoosh": false,
+        "hero": [
+          "pop"
+        ],
+        "number": [
+          "impact"
+        ],
+        "flow_highlight": "",
+        "list_chip": "soft_tick",
+        "focus_whoosh": false,
+        "stamp": [
+          "stomp"
+        ],
+        "takeover_enter": [
+          "whoosh"
+        ],
+        "takeover_item": "soft_tick",
+        "takeover_footer": "none",
+        "question": [
+          "pop"
+        ],
+        "emphasis": "",
+        "broll": [
+          "pop",
+          "soft_tick"
+        ],
+        "closing": "ding"
+      },
+      "cover": {
+        "layout": "bottom"
+      },
+      "bgm": {
+        "suggest": "bgm_risingtide_faster_kevinmacleod.mp3",
+        "gain_db": -21
+      },
+      "content_fit": {
+        "label": "极简原则/金句/本质",
+        "keywords": [
+          "本质",
+          "简单",
+          "一句话",
+          "记住",
+          "只要",
+          "就够",
+          "核心",
+          "三条",
+          "两个",
+          "不需要",
+          "越简单",
+          "少",
+          "原则",
+          "道理",
+          "说白了"
+        ],
+        "avoid": [
+          "大课",
+          "报名",
+          "实测"
+        ]
+      }
+    },
+    {
+      "id": "bold_poster",
+      "name": "大字海报",
+      "mood": "金句/观点输出、字大有压迫感、低音厚度",
+      "opening": {
+        "mode": "bigtext",
+        "kicker": "毕昇云 · 一句话"
+      },
+      "question_mode": "punch",
+      "closing": {
+        "mode": "bigtext",
+        "kicker": "毕昇云 · 收尾"
+      },
+      "recipes": {
+        "warning": [
+          "warning-shake"
+        ],
+        "number": [
+          "counter-roll"
+        ],
+        "question": [
+          "focus-frame",
+          "impact-pop"
+        ],
+        "list": [
+          "stagger-list",
+          "connector-flow"
+        ],
+        "result": [
+          "approval-stamp",
+          "impact-pop"
+        ]
+      },
+      "takeover": {
+        "layouts": {
+          "2": "poster",
+          "3": "poster",
+          "4": "grid",
+          "5": "rows"
+        },
+        "min_gap_s": 14
+      },
+      "fx_stride": 3,
+      "broll": {
+        "budget": 0.12,
+        "seconds": 2.8
+      },
+      "sfx": {
+        "tick_pitch": 1.12,
+        "chord_pitch": 0.92,
+        "gain_scale": 1.0,
+        "min_gap": 0.12,
+        "chip_kind": "tick",
+        "chip_step": 1,
+        "warn_whoosh": true,
+        "hero": [
+          "whoosh",
+          "pop"
+        ],
+        "number": [
+          "impact",
+          "ding"
+        ],
+        "flow_highlight": "soft_tick",
+        "list_chip": "tick",
+        "focus_whoosh": true,
+        "stamp": [
+          "stomp",
+          "chime"
+        ],
+        "takeover_enter": [
+          "riser",
+          "whoosh_big"
+        ],
+        "takeover_item": "tick",
+        "takeover_footer": "ding",
+        "question": [
+          "qpop",
+          "wobble"
+        ],
+        "emphasis": "marker",
+        "broll": [
+          "shutter",
+          "soft_tick"
+        ],
+        "closing": "success"
+      },
+      "cover": {
+        "layout": "top"
+      },
+      "bgm": {
+        "suggest": "bgm_inspired_kevinmacleod.mp3",
+        "gain_db": -18
+      },
+      "content_fit": {
+        "label": "活动/招生/数字冲击",
+        "keywords": [
+          "大课",
+          "开课",
+          "报名",
+          "招募",
+          "倒计时",
+          "涨价",
+          "名额",
+          "峰会",
+          "游学",
+          "公开课",
+          "招生",
+          "开班",
+          "线下课",
+          "两天",
+          "济南",
+          "见面",
+          "开年",
+          "最",
+          "第一",
+          "倍",
+          "增长",
+          "业绩"
+        ],
+        "avoid": [
+          "测评",
+          "实测"
+        ]
+      }
+    },
+    {
+      "id": "cream_editorial",
+      "name": "奶油编辑",
+      "theme": "cream",
+      "mood": "观点输出、测评/避坑、对比举证、数据打脸类（浅色纸感 + 红章 + 手写批注 + 白底证据卡）",
+      "content_fit": {
+        "label": "观点吐槽/测评/对比举证",
+        "keywords": [
+          "测评",
+          "实测",
+          "对比",
+          "买家秀",
+          "卖家秀",
+          "搜索",
+          "截图",
+          "查了",
+          "盘点",
+          "打假",
+          "值不值",
+          "宣传",
+          "官网",
+          "号称",
+          "试了",
+          "买回来",
+          "真买了",
+          "真用了",
+          "结果",
+          "证据",
+          "翻车",
+          "割韭菜",
+          "智商税",
+          "套路",
+          "评测",
+          "开箱",
+          "用了",
+          "测了",
+          "看看",
+          "到底",
+          "投票",
+          "评论区"
+        ],
+        "avoid": [
+          "加盟",
+          "报名",
+          "游学"
+        ]
+      },
+      "opening": {
+        "mode": "card",
+        "kicker": "毕昇云 · 说句实话"
+      },
+      "question_mode": "card",
+      "closing": {
+        "mode": "none",
+        "kicker": ""
+      },
+      "recipes": {
+        "warning": [
+          "stamp-slam"
+        ],
+        "number": [
+          "counter-roll"
+        ],
+        "question": [
+          "focus-frame"
+        ],
+        "list": [
+          "check-chips"
+        ],
+        "result": [
+          "approval-stamp"
+        ]
+      },
+      "takeover": {
+        "layouts": {
+          "2": "rows",
+          "3": "rows",
+          "4": "grid",
+          "5": "rows"
+        },
+        "min_gap_s": 14
+      },
+      "pip": {
+        "shape": "rounded",
+        "corner": "br",
+        "w": 216,
+        "h": 310,
+        "bottom": 208
+      },
+      "fx_stride": 99,
+      "broll": {
+        "budget": 0.1,
+        "seconds": 2.4
+      },
+      "sfx": {
+        "tick_pitch": 0.96,
+        "chord_pitch": 0.94,
+        "gain_scale": 0.92,
+        "min_gap": 0.12,
+        "chip_kind": "pop",
+        "chip_step": 1,
+        "warn_whoosh": false,
+        "hero": [
+          "pop",
+          "soft_tick"
+        ],
+        "number": [
+          "impact",
+          "ding"
+        ],
+        "flow_highlight": "soft_tick",
+        "list_chip": "pop",
+        "focus_whoosh": false,
+        "stamp": [
+          "stomp",
+          "chime"
+        ],
+        "takeover_enter": [
+          "whoosh"
+        ],
+        "takeover_item": "tick",
+        "takeover_footer": "soft_tick",
+        "question": [
+          "qpop"
+        ],
+        "emphasis": "marker",
+        "broll": [
+          "shutter",
+          "soft_tick"
+        ],
+        "closing": "chime",
+        "section": [
+          "whoosh",
+          "pop"
+        ],
+        "chips": "pop",
+        "doc": [
+          "whoosh",
+          "marker",
+          "stomp"
+        ],
+        "keys": [
+          "marker",
+          "pop",
+          "chime"
+        ],
+        "strip": [
+          "whoosh",
+          "pop",
+          "stomp"
+        ]
+      },
+      "cover": {
+        "layout": "bottom"
+      },
+      "bgm": {
+        "suggest": "bgm_braindance_kevinmacleod.mp3",
+        "gain_db": -20
+      }
+    }
+  ],
+  "content_judge": {
+    "schema": "bishengyun-style-judge-v1",
+    "howto": "style.py --project <proj> --recommend；chosen_by=content 时记录 recommend 排行与命中词",
+    "rule": "AI 先读口播→按各风格 content_fit 命中词与禁区词打分→排除上一期→取最高分；满分也为 0 时退回差异轮换"
+  }
+}

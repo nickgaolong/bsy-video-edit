@@ -1,0 +1,18 @@
+{
+  "_doc": "preview/content_brief.json：每条视频开工前的传播判断（五问必填，缺一 studio render 拒绝）。planner 会生成带空值的模板与 auto_hints，由助手/运营改成真实答案；不是走形式。",
+  "version": "1",
+  "episode": "<期名>",
+  "audience": "目标人群：谁在看（越具体越好，如「30–50 岁县城图文广告店老板，年营收 30–80 万」）",
+  "pain": "核心痛点：他此刻卡在哪件具体事（钱/人/时间/客户/不敢决策）",
+  "emotion": "情绪：这条视频要让他产生的感受（焦虑/好奇/共鸣/解气/紧迫）",
+  "contrast": "关键反差：大众以为的 X vs 这条片子的 Y",
+  "reason_to_watch": "观看理由：看完得到什么/怕错过什么（具体收益）",
+  "sentences": [
+    {"t": 0.0, "text": "", "shot": "card|takeover|broll|punch", "enumeration": false, "expanded": false, "items": 0}
+  ],
+  "_rules": [
+    "五问里任何一项为空 → core.validate 警告，studio render 直接拒绝",
+    "shot=takeover 的句子必须 enumeration=true 且 expanded=true（后面真逐条展开）",
+    "t 取 edit/word-timeline.json 该句首字时间；items 与 takeover.json 实际条数一致"
+  ]
+}
