@@ -1,5 +1,5 @@
 {
-  "version": "5.13",
+  "version": "5.14",
   "canvas": {
     "w": 720,
     "h": 1272,
@@ -298,7 +298,7 @@
       "use": "doc-mark / key-card / paper-strip / b-roll sheen techniques re-implemented in HTML/CSS/GSAP (see NOTICE-opus-motion.md)"
     }
   ],
-  "skill_version": "3.6.0",
+  "skill_version": "3.7.0",
   "broll": {
     "min_items": 0,
     "default_seconds": 2.4,
@@ -413,7 +413,8 @@
     "5.10": "3.4.0: 6th style pack cream_editorial (theme=cream; recipes section-head/check-chips/stamp-slam; callout emphasis; rounded bottom-right PIP); content-first style judging (style.py recommend + chosen_by=content + recommend[]); render G8/compare_pip support rounded PIP; core.validate allows section-head overlay",
     "5.11": "3.5.0: opus-motion-library (MIT) ports as 3 new recipes — doc-mark (paper evidence card: red ellipse + marker wipe + red block slam), key-card (paragraph *key phrase* marker wipes + 记住这句 box), paper-strip (unrolling paper strips + red seal); b-roll light sweep per photo; cream rounded PIP bottom 146→208 (clears 2-line captions); pip_match skips shrink-in (<1.15s) and b-roll windows",
     "5.12": "3.5.1: dark-theme guard — core.validate warns when cream-only recipes (section-head/check-chips/stamp-slam/doc-mark/key-card/paper-strip) are used on non-cream packs (they intrude the footage_match face crop 60..660 x 300..750; ep2 v1 failed at 81.2%, v2 with top-band recipes 99.6%); check_episode_diff fix: directory-sourced prev episode now merges top-level fp (was always 基线不足)",
-    "5.13": "3.6.0: koubou-video-edit (MIT) lessons — gaps.py semantic gaps; tighten --protect; studio init --gap-policy natural|tight|off; subs_align.py; caption hot_words; make_audio voice-master + -16 LUFS target + balance gate; avcheck.py A/V sync; references/11-koubou-lessons.md; NOTICE-koubou.md"
+    "5.13": "3.6.0: koubou-video-edit (MIT) lessons — gaps.py semantic gaps; tighten --protect; studio init --gap-policy natural|tight|off; subs_align.py; caption hot_words; make_audio voice-master + -16 LUFS target + balance gate; avcheck.py A/V sync; references/11-koubou-lessons.md; NOTICE-koubou.md",
+    "5.14": "3.7.0: sfx-kit (CC0, wyzowl) integration — sample engine + semantic kind map + sync placement + speech ducking + tier per style + countup/number-land kinds; references/12-sfx-kit.md; NOTICE-sfx-kit.md"
   },
   "brand_identity": {
     "speaker": "高龙",
@@ -477,5 +478,6 @@
     "sfx": "chip_kind pop; stamp stomp+chime; takeover_enter whoosh only; section whoosh+pop; chips pop per chip at s+0.10+0.24i",
     "gate_note": "cream-only recipes (section-head / check-chips / stamp-slam / doc-mark / key-card / paper-strip) stay inside the face-compare crop only under theme=cream; on dark themes footage_match crop 600x450+60+300 rejects them (observed 81.2% on ep2 v1) -> core.validate warns"
   },
-  "koubou_lessons": "3.6.0 (MIT, lishanglong90/koubou-video-edit): gaps.py = word-axis semantic gaps + in-gap noise seconds (qa/gaps.json); tighten --protect / studio --gap-policy natural (only pauses >=1.0s cut to 0.42s); subs_align.py = lines.txt difflib char-align to word axis + readability notes (<=15 chars/line, <=9 chars/s); punch.json hot_words = caption hot-word highlight (one per line, emphasis wins); make_audio: voice-master soft chain (HP 70 + EQ 220/380/3000/8500 + 2-stage comp + deesser) + target -16 LUFS (linear gain, limiter 0.83 with AAC headroom) + voice-vs-bed margin report (gate median >=12 dB); avcheck.py = decode errors, true peak, cross-correlation A/V sync (±1 frame), black/freeze info-only. NOT ported: page-screenshot cards / video zoom (would break footage_match crop y300-750), sample-based music, ISNet cover matting, landscape layout"
+  "koubou_lessons": "3.6.0 (MIT, lishanglong90/koubou-video-edit): gaps.py = word-axis semantic gaps + in-gap noise seconds (qa/gaps.json); tighten --protect / studio --gap-policy natural (only pauses >=1.0s cut to 0.42s); subs_align.py = lines.txt difflib char-align to word axis + readability notes (<=15 chars/line, <=9 chars/s); punch.json hot_words = caption hot-word highlight (one per line, emphasis wins); make_audio: voice-master soft chain (HP 70 + EQ 220/380/3000/8500 + 2-stage comp + deesser) + target -16 LUFS (linear gain, limiter 0.83 with AAC headroom) + voice-vs-bed margin report (gate median >=12 dB); avcheck.py = decode errors, true peak, cross-correlation A/V sync (±1 frame), black/freeze info-only. NOT ported: page-screenshot cards / video zoom (would break footage_match crop y300-750), sample-based music, ISNet cover matting, landscape layout",
+  "sfx_kit": "3.7.0: assets/sfxkit (48 of 320 CC0 sounds, sha256-verified) + scripts/sfxkit.py. Placement start = moment - sync.at; tier per style (tech medium / warm soft / sharp hard / clean soft / bold hard / cream soft); kind -> tier id table; duck under speech by under_voiceover_db capped -4 dB (kit_duck_db keeps raw); countup rate = span/0.9s (1.35) fits the 0.9s counter; levels calibrated to the old synth loudest-150ms (OLD_L150/SID_L150, slope soft -1.5 / hard +1.5 dB); cream overrides whoosh->foley-paper-slide & pop->foley-card-touch; bold success->celebration-popper; new kinds countup & number-land (plan schema bishengyun-sfx-plan-v3, events carry sid/sync_at/rate/t_play/trim_s/kit_gain/duck_db/in_speech); sfx_synth --engine auto|kit|synth (synth fallback unchanged); make_audio cue window reads t_play"
 }

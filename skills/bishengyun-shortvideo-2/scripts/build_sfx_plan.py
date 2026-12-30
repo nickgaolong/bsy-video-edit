@@ -4,7 +4,9 @@
 
 The per-episode style pack (preview/style.json, see style.py / templates/styles.json) decides WHICH
 sound palette the episode uses: per-item chip kind (tick / soft_tick / pop), step, hero/enter/stamp/
-closing kinds, tick pitch & gain. So two episodes rarely sound alike. Synthesis lives in sfx_synth.py.
+closing kinds, tick pitch & gain, and since 3.7.0 a sfx.tier (soft/medium/hard) + sfx.kit_overrides.
+Synthesis lives in sfx_synth.py: sfx-kit samples when assets/sfxkit is present (this script annotates
+every event with the chosen sound id, its sync offset, play time t_play, rate and speech duck).
 
 Rules kept from 2.6.0 / 3.0.0:
   * every event binds to a visible beat (node chip/row/item, punch, broll in/out, emphasis, closing)
@@ -54,8 +56,8 @@ DEFAULT_SFX = {
     "doc": ["whoosh", "marker", "stomp"], "keys": ["marker", "pop", "ding"], "strip": ["whoosh", "pop", "stomp"],
 }
 PRIORITY = {"slam": 9, "qpop": 9, "success": 9, "impact": 8, "stomp": 8, "vs": 8, "whoosh_big": 7,
-            "pop": 6, "whoosh": 6, "riser": 6, "ding": 6, "shutter": 6, "wobble": 5, "chime": 5,
-            "marker": 5, "tick": 4, "soft_tick": 3}
+            "pop": 6, "whoosh": 6, "riser": 6, "ding": 6, "shutter": 6, "countup": 6, "number-land": 6,
+            "wobble": 5, "chime": 5, "marker": 5, "tick": 4, "soft_tick": 3}
 MAX_0_5, MAX_1_0 = 3, 6
 
 
@@ -139,7 +141,7 @@ def build(project: Path):
     gscale = float(st["gain_scale"])
     ev = []
 
-    def add(t, kind, gain=1.0, label="", pan=0.0, idx=None):
+    def add(t, kind, gain=1.0, label="", pan=0.0, idx=None, dur=None):
         if not kind or kind == "none":
             return
         t = round(float(t), 3)
@@ -148,6 +150,8 @@ def build(project: Path):
         item = {"t": t, "kind": kind, "gain": round(float(gain) * gscale, 3), "label": label, "pan": round(float(pan), 2)}
         if idx is not None:
             item["idx"] = int(idx)
+        if dur is not None:
+            item["dur"] = round(float(dur), 3)
         ev.append(item)
 
     def step_indices(n, step):
@@ -215,7 +219,9 @@ def build(project: Path):
             for k, kind in enumerate(kinds[:2]):
                 if k and s + times[k] >= exit_at - 0.1:
                     continue
-                add(s + times[k], kind, gains[k], nid + (":num", ":count-end")[k], idx=0)
+                # 3.7.0: countup 跟着 0→目标 的计数动作走（GUIDE: data-countup + data-number-land）
+                add(s + times[k], kind, gains[k], nid + (":num", ":count-end")[k], idx=0,
+                    dur=(T_NUM_DING - T_NUM_BIG) if kind == "countup" else None)
         elif v == "flow":
             parts = split_parts(body)
             if len(parts) == 1 and re.search(r"→|->", parts[0]):
@@ -361,12 +367,29 @@ def build(project: Path):
         keep.append(v)
 
     events = sorted(keep, key=lambda x: x["t"])
+    # ---- 3.7.0: sfx-kit 选音 + 落点（sync.at）+ 让位（under_voiceover_db） ----
+    tier = st.get("tier") if st.get("tier") in ("soft", "medium", "hard") else "medium"
+    overrides = st.get("kit_overrides") if isinstance(st.get("kit_overrides"), dict) else {}
+    kit_used = 0
+    try:
+        import sfxkit
+        if sfxkit.available():
+            cues = sfxkit.speech_windows(proj)
+            for x in events:
+                if sfxkit.annotate(x, tier, overrides, in_speech=sfxkit.in_speech(float(x["t"]), cues)):
+                    kit_used += 1
+    except Exception:
+        kit_used = 0
     return {
-        "schema": "bishengyun-sfx-plan-v2",
+        "schema": "bishengyun-sfx-plan-v3",
         "style_id": st.get("style_id", ""),
-        "note": "由 build_sfx_plan.py 生成：每条音效绑定一个可见拍点；音色/组合由 preview/style.json 风格包决定；合成为 sfx_synth.py。",
-        "sfx_style": {k: st[k] for k in ("tick_pitch", "chord_pitch", "gain_scale", "min_gap", "chip_kind",
-                                         "chip_step", "takeover_item", "closing", "question", "broll", "emphasis")},
+        "note": "由 build_sfx_plan.py 生成：每条音效绑定一个可见拍点；音色/组合由 preview/style.json 风格包决定；"
+                "3.7.0 起带 sfx-kit 选音（sid/t_play/rate/duck_db）；合成为 sfx_synth.py（kit 采样，缺库回落合成）。",
+        "sfx_style": {k: st.get(k) for k in ("tick_pitch", "chord_pitch", "gain_scale", "min_gap", "chip_kind",
+                                             "chip_step", "takeover_item", "closing", "question", "broll", "emphasis",
+                                             "tier", "kit_overrides")},
+        "tier": tier,
+        "kit": {"available": bool(kit_used), "resolved": kit_used, "events": len(events)},
         "duration": duration,
         "timeline": timeline_hash(proj),
         "count": len(events),

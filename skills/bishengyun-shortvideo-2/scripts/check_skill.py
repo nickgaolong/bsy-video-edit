@@ -11,9 +11,9 @@ def main():
         require(test,msg)
         tests.append(msg)
     files=['SKILL.md','运行.bat','requirements.txt','NOTICE-hyperframes.md','NOTICE-opus-motion.md','runtime/gsap.min.js','templates/brand.json','templates/format.v5.json','templates/takeover.template.json','templates/styles.json','templates/content_brief.template.json','references/07-style-variation.md','references/08-source-guard-beauty.md','references/09-cream-editorial.md','references/10-opus-motions.md','models/mobilenetv2-12.onnx','models/synset.txt']
-    files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck'.split()]
+    files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit'.split()]
     check(all((ROOT/f).is_file() for f in files),'文件清单')
-    check('3.6.0' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.6.0','版本一致')
+    check('3.7.0' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.7.0','版本一致')
     for f in ROOT.glob('templates/*.json'):read(f)
     check(read(ROOT/'templates/brand.json')['badge_num']=='320+','品牌资料与模板')
     scripts=ROOT/'scripts'
@@ -240,7 +240,7 @@ def main():
               "奶油包：圆角 PIP 底距 208（让位双行字幕）+ 新配方音效")
         _fmt5 = read(ROOT / "templates/format.v5.json")
         _lr = {x["id"]: x for x in _fmt5.get("layout_recipes", [])}
-        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13")
+        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14")
               and any("opus-motion-library" in x.get("repo", "") for x in _fmt5.get("motion_sources", [])),
               "format 契约：3 个新配方 + opus 来源 + 5.11/5.12")
         _rp2 = (ROOT / "scripts/render_parallel.py").read_text(encoding="utf-8")
@@ -251,7 +251,7 @@ def main():
         check("深色风格使用奶油向配方" in _core and "'doc-mark','key-card','paper-strip'" in _core, "深色风格误用奶油向配方时 core.validate 给出 footage_match 风险警告")
         _diff = (ROOT / "scripts/check_episode_diff.py").read_text(encoding="utf-8")
         check('feat.setdefault("fp"' in _diff, "check_episode_diff：从目录读上期 episode_diff.json 时合并顶层 fp（不再永远基线不足）")
-        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
+        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
 
         # ---- 3.2.0: ip_guard / tighten / beauty ----
         import numpy as _np
@@ -340,6 +340,66 @@ def main():
               "studio：gap-policy / protect / gaps / avcheck / voice-master 已接入")
         check((ROOT / "NOTICE-koubou.md").is_file() and "lishanglong90" in (ROOT / "NOTICE-koubou.md").read_text(encoding="utf8"),
               "NOTICE-koubou.md 记录 MIT 借鉴来源")
+
+        # ---- 3.7.0: sfx-kit CC0 sample library + when/where/how rules ----
+        from sfxkit import (available as _sav, KINDS as _SK, resolve as _sres, index as _sidx,
+                            wav_path as _swav, OLD_L150 as _sold, SID_L150 as _sl150, gain_for as _sgain)
+        check(_sav() and len(_sidx()) >= 40, "sfx-kit：48 个 CC0 音效已打包（index.json + wav + LICENSE）")
+        _ids = set(_sidx().keys()); _bad = []
+        for _k, _spec in _SK.items():
+            _vals = [_spec] if isinstance(_spec, str) else list(_spec.values())
+            for _v in _vals:
+                _sid = _v.replace("{i}", "1") if "{i}" in _v else _v
+                if _sid not in _ids or not _swav(_sid).is_file():
+                    _bad.append(_sid)
+        check(not _bad and all(_x in _sl150 for _x in _ids) and all(_x in _sold for _x in _SK),
+              "sfx-kit：每个 kind×档位映射都能落到已打包 WAV，响度校准表覆盖全部音效")
+        _r1, _r3 = _sres("tick", 0, "soft"), _sres("tick", 2, "soft")
+        check(_r1["sid"] == "tone-step-1" and _r3["sid"] == "tone-step-3", "sfx-kit：列表/接管条目按 idx 升调（tone-step-1..5）")
+        _cs, _ch = _sres("whoosh", 0, "soft"), _sres("whoosh", 0, "hard")
+        _cc = _sres("whoosh", 0, "medium", overrides={"whoosh": "foley-paper-slide"})
+        check(_cs["sid"] == "whoosh-medium-soft" and _ch["sid"] == "whoosh-medium-hard" and _cc["sid"] == "foley-paper-slide" and _cs["sync_at"] > 0.15,
+              "sfx-kit：档位选音 / 风格覆盖 / sync 落点")
+        _cu = _sres("countup", 0, "medium", dur=0.9)
+        check(_cu["sid"] == "data-countup-medium" and 1.2 < _cu["rate"] <= 1.4 and _sgain("slam", "cinematic-slam-big", "hard") < _sgain("slam", "boom-hit-soft", "soft"),
+              "sfx-kit：countup 按动作时长变速（0.9s→rate≈1.35）+ 响度校准随档位/文件变化")
+        _ep, _bp = by_id("cream_editorial"), by_id("bold_poster")
+        check(_ep["sfx"]["tier"] == "soft" and _bp["sfx"]["tier"] == "hard" and _ep["sfx"]["kit_overrides"].get("whoosh") == "foley-paper-slide"
+              and _bp["sfx"]["kit_overrides"].get("success") == "celebration-popper" and by_id("tech_pulse")["sfx"]["tier"] == "medium",
+              "风格包：soft/medium/hard 档位 + 奶油纸感覆盖 / bold 收尾礼花")
+        _kq = p / "kit_aud"
+        for _d in ("edit", "preview", "final/audio"):
+            (_kq / _d).mkdir(parents=True, exist_ok=True)
+        (_kq / "edit/script-aligned.srt").write_text(chr(10).join([
+            "1", "00:00:00,300 --> 00:00:03,800", "每月多干两万五", "", "2", "00:00:05,100 --> 00:00:08,800", "甲乙丙", ""]), encoding="utf-8")
+        save(_kq / "MOTION_PLAN.json", dict(timeline_duration=12, nodes=[
+            dict(node_id="motion-001", start=0.2, end=3.8, recipe_id="counter-roll", semantic_tag="number",
+                 preview_title="每月得多干", preview_body="按 40% 毛利", preview_target_number=25000, preview_unit="元"),
+            dict(node_id="motion-002", start=5.0, end=8.8, recipe_id="stagger-list", semantic_tag="list",
+                 preview_title="三件事", preview_body="甲|乙|丙")]))
+        save(_kq / "preview/takeover.json", {"nodes": {"motion-002": {"title": "三件事", "kicker": "k", "code": "c", "back_num": "01",
+             "layout": "rows", "items": [{"label": "甲", "reveal": 5.5}, {"label": "乙", "reveal": 6.1}, {"label": "丙", "reveal": 6.7}], "footer": ""}}})
+        save(_kq / "preview/broll.json", {"items": []})
+        save(_kq / "preview/punch.json", {"punch": [dict(id="punch-close", type="bigtext", start=10.5, end=11.9, kicker="k", text="记住", sub="", size=120, closing=True)],
+             "emphasis": [dict(cap=1, idx=1, phrase="甲乙", style="highlight", start=5.2, dur=0.5, end=5.7)]})
+        save(_kq / "preview/style.json", {"schema": "bishengyun-style-v1", "style_id": "tech_pulse", "name": "科技脉冲", "pack": by_id("tech_pulse")})
+        _kp = build(_kq)
+        save(_kq / "preview/sfx.json", _kp)
+        _ev = _kp["events"]
+        check(_kp["schema"] == "bishengyun-sfx-plan-v3" and _kp["kit"]["resolved"] == len(_ev) and all(e.get("sid") for e in _ev)
+              and any(e["kind"] == "countup" and e["sid"] == "data-countup-medium" and 1.2 < e["rate"] <= 1.4 and "t_play" in e for e in _ev)
+              and any(e["kind"] == "number-land" and e["sid"] == "data-number-land" for e in _ev),
+              "音效计划：countup/number-land 新语义 + 每条带 sid/t_play/rate")
+        _riser = [e for e in _ev if e["kind"] == "riser"]
+        check(bool(_riser) and _riser[0]["t_play"] < _riser[0]["t"] - 0.3, "音效落点：riser 按 sync 提前起（到达点=接管 whoosh）")
+        _duck = [e for e in _ev if e.get("duck_db")]
+        check(bool(_duck) and all(-4.0 <= e["duck_db"] <= -1.0 for e in _duck) and any(e.get("in_speech") is False for e in _ev),
+              "音效让位：压到人声上的事件带 duck_db（封顶 -4 dB），不在说话处的为 0")
+        _rk = synthesize(_kq, _kq / "final/audio/sfx_bus.wav", _kq / "final/audio/sfx_bus_report.json")
+        check(_rk["engine"] == "kit" and _rk["ok"] == _rk["events"] > 0 and all(r.get("sid") for r in _rk["rows"]) and _rk["min_diff_db"] >= -2.0,
+              "sfx-kit 引擎：采样总线逐条电平达标（engine=kit）")
+        check((ROOT / "NOTICE-sfx-kit.md").is_file() and "wyzowl" in (ROOT / "NOTICE-sfx-kit.md").read_text(encoding="utf8").lower(),
+              "NOTICE-sfx-kit.md 记录 CC0 来源")
 
         if a.integration:
             src=p/'src.mp4'

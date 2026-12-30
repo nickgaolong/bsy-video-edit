@@ -156,10 +156,10 @@ def main():
             tracks.append("[fx]")
             buf=array.array("h",subprocess.check_output(["ffmpeg","-v","error","-i",str(fx),"-ac","1","-ar","12000","-f","s16le","-"]))
             for event in plan.get("events",[]):
-                start=round(float(event["t"])*12000)
+                start=round(float(event.get("t_play", event["t"]))*12000)
                 samples=buf[start:start+3000]
                 rms=math.sqrt(sum(x*x for x in samples)/max(1,len(samples)))
-                cues.append(dict(t=event["t"],signal=rms*a.sfx_volume>10))
+                cues.append(dict(t=event["t"],t_play=round(float(event.get("t_play", event["t"])),3),signal=rms*a.sfx_volume>10))
         graphs.append("".join(tracks)+f"amix=inputs={len(tracks)}:normalize=0:duration=first,alimiter=limit=0.81:level=0:latency=1[mix0]")
         mix0=stage/"mix0.wav"; bed=stage/"bed.wav"
         cmd=args+["-filter_complex",";".join(graphs),"-map","[mix0]","-c:a","pcm_f32le","-ar","44100","-ac","2",str(mix0)]

@@ -62,8 +62,8 @@
           "soft_tick"
         ],
         "number": [
-          "impact",
-          "ding"
+          "countup",
+          "number-land"
         ],
         "flow_highlight": "soft_tick",
         "list_chip": "tick",
@@ -87,7 +87,8 @@
           "shutter",
           "soft_tick"
         ],
-        "closing": "success"
+        "closing": "success",
+        "tier": "medium"
       },
       "cover": {
         "layout": "top"
@@ -190,8 +191,8 @@
           "pop"
         ],
         "number": [
-          "soft_tick",
-          "ding"
+          "countup",
+          "number-land"
         ],
         "flow_highlight": "tick",
         "list_chip": "soft_tick",
@@ -214,7 +215,8 @@
           "shutter",
           "marker"
         ],
-        "closing": "chime"
+        "closing": "chime",
+        "tier": "soft"
       },
       "cover": {
         "layout": "bottom"
@@ -313,8 +315,8 @@
           "pop"
         ],
         "number": [
-          "impact",
-          "ding"
+          "countup",
+          "number-land"
         ],
         "flow_highlight": "soft_tick",
         "list_chip": "tick",
@@ -338,7 +340,8 @@
           "shutter",
           "soft_tick"
         ],
-        "closing": "success"
+        "closing": "success",
+        "tier": "hard"
       },
       "cover": {
         "layout": "top"
@@ -453,7 +456,8 @@
           "pop",
           "soft_tick"
         ],
-        "closing": "ding"
+        "closing": "ding",
+        "tier": "soft"
       },
       "cover": {
         "layout": "bottom"
@@ -548,8 +552,8 @@
           "pop"
         ],
         "number": [
-          "impact",
-          "ding"
+          "countup",
+          "number-land"
         ],
         "flow_highlight": "soft_tick",
         "list_chip": "tick",
@@ -573,7 +577,11 @@
           "shutter",
           "soft_tick"
         ],
-        "closing": "success"
+        "closing": "success",
+        "tier": "hard",
+        "kit_overrides": {
+          "success": "celebration-popper"
+        }
       },
       "cover": {
         "layout": "top"
@@ -721,8 +729,8 @@
           "soft_tick"
         ],
         "number": [
-          "impact",
-          "ding"
+          "countup",
+          "number-land"
         ],
         "flow_highlight": "soft_tick",
         "list_chip": "pop",
@@ -764,7 +772,12 @@
           "whoosh",
           "pop",
           "stomp"
-        ]
+        ],
+        "tier": "soft",
+        "kit_overrides": {
+          "whoosh": "foley-paper-slide",
+          "pop": "foley-card-touch"
+        }
       },
       "cover": {
         "layout": "bottom"

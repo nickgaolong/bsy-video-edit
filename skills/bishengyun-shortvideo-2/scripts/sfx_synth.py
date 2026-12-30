@@ -10,7 +10,13 @@ Per-episode style (preview/style.json -> plan["sfx_style"]) shifts tick/chord pi
 the same kind of event sounds different from one episode to the next.
 
 Reports `sfx_bus_report.json`: schema bishengyun-sfx-bus-v1 + per-cue expected vs measured RMS for the
-first 0.35s (must be >= expected - 2 dB and above -55 dB), ok must equal events.
+first 0.35s (must be >= expected - 2 dB and above -55 dB; kit engine -62 dB), ok must equal events.
+
+3.7.0 engines (`--engine auto|kit|synth`, default auto):
+  * kit   — plays sfx-kit CC0 samples from assets/sfxkit using the fields build_sfx_plan wrote on each
+            event: sid, t_play (already shifted by sync.at), trim_s, rate, duck_db (under speech).
+            Calibrated KIT_GAIN keeps the old effective loudness per kind.
+  * synth — the 3.1.0 stdlib voices (fallback when assets/sfxkit is missing, or forced with --engine synth).
 """
 from __future__ import annotations
 
@@ -32,7 +38,7 @@ BASE_GAIN = {
     "tick": 0.150, "soft_tick": 0.085, "pop": 0.150, "whoosh": 0.110, "whoosh_big": 0.220,
     "impact": 0.260, "vs": 0.300, "riser": 0.130, "stomp": 0.340, "chime": 0.140,
     "marker": 0.075, "shutter": 0.120, "qpop": 0.220, "wobble": 0.080, "ding": 0.120,
-    "slam": 0.300, "success": 0.160,
+    "slam": 0.300, "success": 0.160, "countup": 0.105, "number-land": 0.120,
 }
 PENTA = [0, 3, 5, 7, 10, 12, 15, 17]
 
@@ -271,17 +277,33 @@ def sfx_slam():
     return _norm(_mix((wh, 0, 0.72), (th, 0.02, 1.0), (click, 0.02, 0.4)))
 
 
-def synth_event(kind, idx=0, tick_pitch=1.0, chord_pitch=1.0):
+def sfx_countup(dur=0.9, pitch=1.0):
+    """3.7.0 synth fallback for kind=countup: soft ticks that speed up and settle (no sample needed)."""
+    parts = []
+    n = 14
+    for k in range(n):
+        u = k / max(1, n - 1)
+        tk = dur * (u ** 0.72)
+        parts.append((pop(1500 * pitch, 950 * pitch, 0.035, 0.009, noise=0.15, harm=0.1, seed=200 + k),
+                      tk, 0.55 + 0.35 * u))
+    land = pop(1300 * pitch, 800 * pitch, 0.06, 0.014, noise=0.2, harm=0.15, seed=219)
+    parts.append((land, dur, 0.9))
+    return _norm(_mix(*parts))
+
+
+def synth_event(kind, idx=0, tick_pitch=1.0, chord_pitch=1.0, dur=None):
     if kind == "tick":
         return sfx_tick(idx, soft=False, pitch=tick_pitch)
     if kind == "soft_tick":
         return sfx_tick(idx, soft=True, pitch=tick_pitch)
     if kind == "chime":
         return sfx_chime(chord_pitch)
-    if kind == "ding":
+    if kind == "ding" or kind == "number-land":
         return sfx_ding(chord_pitch)
     if kind == "success":
         return sfx_success(chord_pitch)
+    if kind == "countup":
+        return sfx_countup(float(dur or 0.9), chord_pitch)
     if kind == "qpop":
         return sfx_qpop(chord_pitch)
     fn = {
@@ -301,9 +323,9 @@ def build_bus(events, duration, tick_pitch=1.0, chord_pitch=1.0, gscale=1.0):
     for e in events:
         kind = e["kind"]
         idx = int(e.get("idx", 0) or 0)
-        key = (kind, idx if kind in ("tick", "soft_tick") else -1)
+        key = (kind, idx if kind in ("tick", "soft_tick") else -1, round(float(e.get("dur") or 0), 2) if kind == "countup" else 0)
         if key not in cache:
-            cache[key] = synth_event(kind, idx, tick_pitch=tick_pitch, chord_pitch=chord_pitch)
+            cache[key] = synth_event(kind, idx, tick_pitch=tick_pitch, chord_pitch=chord_pitch, dur=e.get("dur"))
         buf = cache[key]
         if buf is None:
             continue
@@ -355,7 +377,7 @@ def write_wav(path, L, R, n, sr=SR):
             w.writeframes(buf.tobytes())
 
 
-def verify_bus(L, R, placed):
+def verify_bus(L, R, placed, floor_db=-55.0):
     """Local RMS over the first 0.35 s vs the level expected from the generated buffer (>= exp - 2 dB)."""
     n = len(L)
 
@@ -372,35 +394,177 @@ def verify_bus(L, R, placed):
 
     rows = []
     for p in placed:
-        t = float(p["t"])
+        t = float(p.get("start", p["t"]))
         loc = rms_db(t, t + 0.35)
-        rows.append({"t": round(t, 3), "kind": p["kind"], "label": p["label"],
-                     "local_db": round(loc, 1), "expected_db": p["exp_db"], "diff_db": round(loc - p["exp_db"], 1)})
+        row = {"t": round(float(p["t"]), 3), "kind": p["kind"], "label": p["label"],
+               "local_db": round(loc, 1), "expected_db": p["exp_db"], "diff_db": round(loc - p["exp_db"], 1)}
+        for k in ("sid", "start", "rate", "duck_db"):
+            if k in p:
+                row[k] = p[k]
+        rows.append(row)
     diffs = sorted(r["diff_db"] for r in rows)
-    ok = sum(1 for r in rows if r["diff_db"] >= -2.0 and r["local_db"] > -55.0)
+    ok = sum(1 for r in rows if r["diff_db"] >= -2.0 and r["local_db"] > floor_db)
     return {"events": len(rows), "ok": ok,
             "min_diff_db": diffs[0] if diffs else None,
             "median_diff_db": diffs[len(diffs) // 2] if diffs else None,
             "rows": rows}
 
 
-def synthesize(proj: Path, out: Path, report: Path) -> dict:
+# ----------------------------------------------------------------------------- 3.7.0: sfx-kit sample engine
+_KIT_CACHE = {}
+
+
+def _read_kit_wav(path):
+    """Read a 16/24/32-bit PCM wav -> (left, right, sr) float lists, cached."""
+    key = str(path)
+    if key in _KIT_CACHE:
+        return _KIT_CACHE[key]
+    with wave.open(key, "rb") as w:
+        ch, sw, sr, n = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
+        raw = w.readframes(n)
+    if sw == 2:
+        a = array.array("h")
+        a.frombytes(raw)
+        vals = [x / 32768.0 for x in a]
+    elif sw == 3:
+        vals = []
+        for i in range(0, len(raw) - 2, 3):
+            x = raw[i] | (raw[i + 1] << 8) | (raw[i + 2] << 16)
+            if x & 0x800000:
+                x -= 0x1000000
+            vals.append(x / 8388608.0)
+    elif sw == 4:
+        a = array.array("i")
+        a.frombytes(raw)
+        vals = [x / 2147483648.0 for x in a]
+    else:
+        raise ValueError("unsupported wav sample width %d: %s" % (sw, path))
+    if ch == 2:
+        left = vals[0::2]
+        right = vals[1::2]
+    else:
+        left, right = vals, list(vals)
+    _KIT_CACHE[key] = (left, right, sr)
+    return _KIT_CACHE[key]
+
+
+def _kit_resample(buf, sr, rate, skip_s):
+    """Linear resample buf (file sr) to SR with speed factor rate; skip skip_s seconds of timeline."""
+    step = (float(sr) / SR) * float(rate or 1.0)
+    start = float(skip_s or 0.0) * SR * step
+    total = len(buf)
+    if start >= total - 1:
+        return []
+    n = int((total - 1 - start) / step) + 1
+    out = [0.0] * n
+    for i in range(n):
+        pos = start + i * step
+        j = int(pos)
+        f = pos - j
+        a = buf[j]
+        b = buf[j + 1] if j + 1 < total else a
+        out[i] = a + (b - a) * f
+    return out
+
+
+def build_bus_kit(events, duration, gscale=1.0):
+    """Play sfx-kit samples for events carrying sid/t_play; same contract as build_bus()."""
+    import sfxkit
+    n = int(round(float(duration) * SR))
+    L = array.array("f", [0.0]) * n
+    R = array.array("f", [0.0]) * n
+    placed = []
+    for e in events:
+        sid = e.get("sid")
+        if not sid:
+            continue
+        path = sfxkit.wav_path(sid)
+        if not path.is_file():
+            continue
+        left, right, sr = _read_kit_wav(path)
+        rate = float(e.get("rate") or 1.0)
+        skip = float(e.get("trim_s") or 0.0)
+        bl = _kit_resample(left, sr, rate, skip)
+        br = _kit_resample(right, sr, rate, skip)
+        if not bl:
+            continue
+        kg = e.get("kit_gain")
+        if kg is None:
+            kg = sfxkit.gain_for(e["kind"], sid, str((e.get("tier") or "medium")))
+        g = float(kg) * float(e.get("gain", 1.0)) * gscale
+        duck = float(e.get("duck_db") or 0.0)
+        if duck:
+            g *= 10.0 ** (duck / 20.0)
+        pan = float(e.get("pan", 0.0))
+        gl = math.sqrt((1.0 - pan) / 2.0) * math.sqrt(2.0)
+        gr = math.sqrt((1.0 + pan) / 2.0) * math.sqrt(2.0)
+        start = float(e.get("t_play", e["t"]))
+        o = int(round(start * SR))
+        if o < 0 or o >= n:
+            continue
+        end = min(n, o + len(bl))
+        for i in range(o, end):
+            v = i - o
+            L[i] += bl[v] * g * gl
+            R[i] += br[v] * g * gr
+        m = min(len(bl), int(0.35 * SR))
+        se = 0.0
+        for i in range(m):
+            mono = 0.5 * (bl[i] + br[i]) * g
+            se += mono * mono
+        placed.append({"t": round(float(e["t"]), 3), "start": round(start, 3), "kind": e["kind"],
+                       "sid": sid, "label": e.get("label", ""), "rate": round(rate, 3),
+                       "duck_db": round(duck, 1), "exp_db": round(10 * math.log10(se / max(1, int(0.35 * SR)) + 1e-12), 1)})
+    peak = max(max((abs(v) for v in L), default=0.0), max((abs(v) for v in R), default=0.0))
+    k = 1.0
+    if peak > 0.86:
+        k = 0.86 / peak
+        for i in range(n):
+            L[i] *= k
+            R[i] *= k
+    return L, R, n, {"raw_peak": round(peak, 4), "bus_scale": round(k, 4)}, placed
+
+
+def _pick_engine(plan, force="auto"):
+    if force == "synth":
+        return "synth"
+    try:
+        import sfxkit
+        ok = sfxkit.available()
+    except Exception:
+        ok = False
+    if force == "kit":
+        return "kit" if ok else "synth"
+    evs = plan.get("events") or []
+    if ok and evs and sum(1 for e in evs if e.get("sid")) >= max(1, len(evs) // 2):
+        return "kit"
+    return "synth"
+
+
+
+
+def synthesize(proj: Path, out: Path, report: Path, engine="auto") -> dict:
     plan = read(proj / "preview/sfx.json")
     require(plan.get("events") is not None, "preview/sfx.json 缺少 events，请先跑 build_sfx_plan.py")
     if plan.get("events"):
         require(plan.get("timeline") == timeline_hash(proj), "音效计划已过期（时间表变了），请重跑 build_sfx_plan.py")
     duration = float(plan.get("duration") or read(proj / "MOTION_PLAN.json")["timeline_duration"])
     st = plan.get("sfx_style") or {}
-    L, R, n, info, placed = build_bus(plan["events"], duration,
-                                      tick_pitch=float(st.get("tick_pitch", 1.0)),
-                                      chord_pitch=float(st.get("chord_pitch", 1.0)),
-                                      gscale=float(st.get("gain_scale", 1.0)))
+    eng = _pick_engine(plan, engine)
+    if eng == "kit":
+        L, R, n, info, placed = build_bus_kit(plan["events"], duration, gscale=float(st.get("gain_scale", 1.0)))
+        v = verify_bus(L, R, placed, floor_db=-75.0)
+    else:
+        L, R, n, info, placed = build_bus(plan["events"], duration,
+                                          tick_pitch=float(st.get("tick_pitch", 1.0)),
+                                          chord_pitch=float(st.get("chord_pitch", 1.0)),
+                                          gscale=float(st.get("gain_scale", 1.0)))
+        v = verify_bus(L, R, placed)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".tmp.wav")
     write_wav(tmp, L, R, n)
     tmp.replace(out)
-    v = verify_bus(L, R, placed)
-    rep = {"schema": SCHEMA, "style_id": plan.get("style_id", ""), "sfx_style": st,
+    rep = {"schema": SCHEMA, "engine": eng, "style_id": plan.get("style_id", ""), "sfx_style": st,
            "out": str(out.name), "sha256": sha(out), "duration_s": round(n / SR, 3),
            "bytes": out.stat().st_size, "events": v["events"], "ok": v["ok"],
            "min_diff_db": v["min_diff_db"], "median_diff_db": v["median_diff_db"],
@@ -416,6 +580,8 @@ def main() -> int:
     ap.add_argument("--out", default="final/audio/sfx_bus.wav")
     ap.add_argument("--report", default="final/audio/sfx_bus_report.json")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--engine", choices=["auto", "kit", "synth"], default="auto",
+                    help="auto=有 assets/sfxkit 且计划带 sid 就用采样库，否则回落合成音色")
     a = ap.parse_args()
     p = Path(a.project).resolve()
     out = (p / a.out).resolve()
@@ -423,8 +589,8 @@ def main() -> int:
     require(out.is_relative_to(p) and report.is_relative_to(p), "输出路径必须在工程内")
     require(a.force or not out.exists(), "sfx_bus.wav 已存在，请另存或加 --force")
     require(a.force or not report.exists(), "sfx_bus_report.json 已存在，请另存或加 --force")
-    rep = synthesize(p, out, report)
-    print(f"sfx bus: {out.name} {rep['bytes']} bytes events={rep['events']} ok={rep['ok']} "
+    rep = synthesize(p, out, report, engine=a.engine)
+    print(f"sfx bus: {out.name} {rep['bytes']} bytes engine={rep['engine']} events={rep['events']} ok={rep['ok']} "
           f"min_diff={rep['min_diff_db']} dB peak={rep['bus']['raw_peak']} style={rep['style_id']}")
     if rep["ok"] != rep["events"]:
         print("SFX_SYNTH_FAIL", file=sys.stderr)

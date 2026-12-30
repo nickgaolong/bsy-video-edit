@@ -21,7 +21,7 @@ def verify(p, final):
     tk, br, pu = cfg(p)
     require(set(tk['nodes']) == {w['node_id'] for w in rep.get('takeover_pip', []) if w.get('ok')}, '接管检查不完整')
     require(len(br['items']) == len(rep.get('broll_windows', [])), '素材窗口未检查')
-    return dict(version='3.6.0', file=final.name, style_id=read(p / 'preview/style.json', {}).get('style_id', ''),
+    return dict(version='3.7.0', file=final.name, style_id=read(p / 'preview/style.json', {}).get('style_id', ''),
                 frames=n, duration_s=float(streams['video']['duration']),
                 audio_packets=packets, final_sha256=sha(final), master_sha256=review['master'],
                 footage_match_rate=rep['footage_match']['match_rate'], takeover=rep.get('takeover_pip', []),
@@ -56,9 +56,9 @@ def export(p, final, out, name=None):
             add(local(p / 'preview', x['img']), local(eng / 'preview', x['img']))
         for f in ('render_report.json', 'approved.json'):
             add(final.parent / (final.stem + '_seg') / f, eng / 'qa' / f)
-        for sub in ['scripts', 'templates', 'runtime', 'models', 'references']:
+        for sub in ['scripts', 'templates', 'runtime', 'models', 'references', 'assets/sfxkit']:
             shutil.copytree(ROOT / sub, eng / sub, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-        for f in ['requirements.txt', 'SKILL.md', '运行.bat', 'NOTICE-hyperframes.md', 'NOTICE-opus-motion.md', 'NOTICE-koubou.md']:
+        for f in ['requirements.txt', 'SKILL.md', '运行.bat', 'NOTICE-hyperframes.md', 'NOTICE-opus-motion.md', 'NOTICE-koubou.md', 'NOTICE-sfx-kit.md']:
             if (ROOT / f).is_file():
                 add(ROOT / f, eng / f)
         add(ROOT / 'runtime/gsap.min.js', eng / 'preview/runtime/gsap.min.js')
