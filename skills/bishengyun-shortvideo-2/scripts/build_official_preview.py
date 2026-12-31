@@ -324,6 +324,11 @@ HTML = r"""<!DOCTYPE html>
   body.t-cream #broll .br-card-frame { border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 22px 44px rgba(90,60,25,0.18); }
   body.t-cream #broll .br-card-cap b { color: #1E1F22; text-shadow: none; }
   body.t-cream #broll .br-card-cap span { color: rgba(30,31,34,0.6); }
+  body.t-cream #broll.mode-card .br-bar { background: linear-gradient(90deg, #E5533A 0%, #FFC974 100%); }
+  body.t-cream #broll.mode-card .br-no { color: #1E1F22; text-shadow: none; }
+  body.t-cream #broll.mode-card .br-no i { background: #E5533A; box-shadow: none; }
+  body.t-cream #broll.mode-card .br-credit { color: rgba(30,31,34,0.62); text-shadow: none; }
+  body.t-cream #broll.mode-card .br-cat { background: #E5533A; border-color: transparent; color: #fff; text-shadow: none; }
   #broll .br-cat { font-size: 19px; font-weight: 800; letter-spacing: 0.10em; color: #fff; padding: 6px 16px; border-radius: 999px; background: rgba(7,12,20,0.66); border: 1px solid rgba(110,193,255,0.55); white-space: nowrap; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
 
   #controls {

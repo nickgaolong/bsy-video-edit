@@ -302,7 +302,7 @@
       "use": "doc-mark / key-card / paper-strip / b-roll sheen techniques re-implemented in HTML/CSS/GSAP (see NOTICE-opus-motion.md)"
     }
   ],
-  "skill_version": "3.8.2",
+  "skill_version": "3.8.3",
   "broll": {
     "min_items": 0,
     "default_seconds": 2.4,

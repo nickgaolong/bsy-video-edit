@@ -239,10 +239,15 @@ def pip_match(master, out, pip, total, seg_dir, fps=30.0, step=15, mad_thresh=18
     import cv2 as cv, numpy as np
     cx, cy, r = round(pip["cx"]), round(pip["cy"]), round(pip["r"])
     hw, hh = int(round(0.80 * r)), int(round(1.15 * r))
-    dx, dy, dw, dh = [int(round(v)) for v in pip["dest"][:4]]
+    dx0, dy0, dw, dh = [int(round(v)) for v in pip["dest"][:4]]
     ins = 10
-    sx0, sy0, sx1, sy1 = cx - hw + ins, cy - hh + ins, cx + hw - ins, cy + hh - ins
-    tx0, ty0, tx1, ty1 = dx + ins, dy + ins, dx + dw - ins, dy + dh - ins
+    sx0, sy0, sx1, sy1 = cx - hw, cy - hh, cx + hw, cy + hh
+    # 3.8.3: 内缩按同一比例换算到两边（母版裁窗约 572×822、成片裁窗 216×310，像素尺度不同；
+    # 旧版两边都减 10px → 两窗长宽比差 ~1.8%，PIP 明明对齐也判成不符，match_rate 被压到 0.86）
+    rx, ry = (sx1 - sx0) / float(dw), (sy1 - sy0) / float(dh)
+    sx0, sy0 = int(round(sx0 + ins * rx)), int(round(sy0 + ins * ry))
+    sx1, sy1 = int(round(sx1 - ins * rx)), int(round(sy1 - ins * ry))
+    tx0, ty0, tx1, ty1 = dx0 + ins, dy0 + ins, dx0 + dw - ins, dy0 + dh - ins
     v1, v2 = cv.VideoCapture(str(master)), cv.VideoCapture(str(out))
     mads, skipped = [], []
     try:

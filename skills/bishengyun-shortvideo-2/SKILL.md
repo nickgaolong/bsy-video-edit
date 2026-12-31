@@ -1,13 +1,15 @@
 ---
 name: bishengyun-shortvideo-2
-description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.8.2）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：5 套深色动效 + 奶油编辑浅色纸感；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
+description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.8.3）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：5 套深色动效 + 奶油编辑浅色纸感；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
 metadata:
-  version: "3.8.2"
+  version: "3.8.3"
 ---
 
-# 毕昇云专属短视频自动剪辑 3.8（3.8.2）
+# 毕昇云专属短视频自动剪辑 3.8（3.8.3）
 
 统一入口 `scripts/studio.py`（Windows：`运行.bat <动作>`）。工程/工程包/临时文件统一放 **D:/BSY-Video/**（见 `D:/BSY-Video/README_存放方案.md`；C 盘只留已安装技能）。所有工程使用独立目录，原片、已有成片和手工草稿保留；**任何产物不覆盖同名文件**（换版本名或先移走旧文件）。对话里给出的文件优先。历史工程用于参考时复制到新目录。未经要求不发布，不登记剪映，不上传视频和客户资料。
+
+**3.8.3 奶油编辑截图卡头部配色修复（第 3 期换样式，2026-12-31）**：第 3 期由 sharp_contrast 换成 cream_editorial（浅色纸感）后，自有素材截图卡（mode=card）顶部的「自有素材 01 / 04」、来源、分类标签、顶部色条沿用了深色主题的浅蓝/白字，在浅色纸面上几乎看不见 → `body.t-cream #broll.mode-card` 的 `.br-no/.br-credit/.br-cat/.br-bar` 改为深字 `#1E1F22` + 红标 `#E5533A`；全幅照片 B-roll 仍是深底，不改。同版修 `render_parallel.pip_match`：圆角 PIP 的核对窗口原来在母版侧与成片侧都各减 10px，但两侧像素尺度不同（572×822 vs 216×310），两个窗口长宽比差约 1.8%，PIP 明明对齐也被判成不符（match_rate 0.86 < 0.90 直接 FAIL）；改为内缩按同一比例换算到两侧，实测 MAD 2 → 1.7。
 
 **3.8.2 漏剪的两次咳嗽：切点残余 + 咳在字上（第 3 期 v2 复核，2026-12-31）**：高总看完 v2 说「开头和中间有 2 次咳嗽，没有被去掉」。复核发现不是检测没扫到，而是两处都藏在「以为剪掉了」的地方：
 ① **开头：上次 cut-noise 的切点没切干净。** v1 剪 `[0, 2.02]` 只剪掉口误句主体，v1 2.02–2.14 的短促尾音（−18dB）+ 2.14–2.50 静音留在了 v2 的 0.0–0.5s，而字幕后移后从 0.013 就起（字幕比声音早 0.5s）。修：直接对 v2 母版再 `studio cut-noise --ranges "0.00-0.50,24.78-25.13"`（91.68→90.83s），开头 0.0 起就是「为什么…」。
@@ -148,6 +150,7 @@ Windows 下从本目录运行 `运行.bat`；本机批处理负责选择已有 P
 
 ## 版本记录
 
+- **3.8.3**：奶油编辑（cream）主题下自有素材截图卡头部改深字红标（`body.t-cream #broll.mode-card .br-no/.br-credit/.br-cat/.br-bar`）；`render_parallel.pip_match` 内缩按源/成片同比例换算（修圆角 PIP 误判）。
 - **3.8.2**：漏剪的两次咳嗽：切点残余 + 咳在字上（第 3 期 v2 复核）—— `tighten.py` 每段音频加 8ms `afade` 淡入淡出（硬剪口不再爆音）；`studio cut-noise` 再切 v2 母版 `"0.00-0.50,24.78-25.13"`（91.68→90.83s，开头残音 + 中间捂嘴咳）；咳吃掉「构思」两字 → 同步删 SRT 第 12 条 / 词轴残字 / CONTENT_LOGIC quote 的「构思」；br-01 截图卡提前到 23.95 盖住捂嘴帧；`format.v5.json` 5.17 / skill_version 3.8.2。**验证**：v3c 90.83s / 2724 帧 / footage 99.2% / PIP alive 0.844,0.904,0.852 / audit PASS（error 0）；开头 0.0–0.4s 纯人声、24.0–24.5s 截图卡遮盖；合成音频 tighten drop [1.0,1.4] → 3.60s OK。
 - **3.8.1**：咳嗽/口误剪除 + 自有素材截图卡 + 文字环绕/漂浮（第 3 期成片反馈）—— 新增 `scripts/noise_events.py`（候选 + `qa/noise_sheet.jpg`）、`scripts/own_assets.py`（manifest 关键词 + `assets/own/index.json`）；`tighten.py --drop` + `studio cut-noise --ranges`（重排 SRT/词轴，`qa/noise_cuts.json`）；`studio noise`；`planner` 自有素材优先（`mode:'card'`）；`build_official_preview.py` B-roll 截图卡模式 + 接管 `ring`（文字环绕）/ `float`（错落漂浮）+ `core.validate` 放行；`export_project.py` 3.8.1；`format.v5.json`→5.17。**验证**：第 3 期剪掉开场口误 2.02s + 咳嗽 0.17s（93.87→91.68s，audit FAIL→PASS），3 张自有截图以截图卡出现（26.0/70.3/84.8s 静帧核对），`ring` 静帧核对，重渲 2750 帧 footage 99.4% / 接管 PIP alive 0.864/0.904/0.85 / 混音 -16.0 LUFS TP -1.5 / 人声-配乐中位 12.9dB；`check_skill --integration` 见下。\n- **3.8.0**：口播审计 + 转写识别力 + 接管底纹轮换（第 3 期复盘）—— 新增 `scripts/asr_audit.py`（`qa/asr_audit.json`；`unrecognized_speech`/`duplicate_caption` error，`silent_caption`/`caption_not_heard`/`asr_loop`/`lines_missing` warn；`studio audit`；`studio render` 硬门 + `--allow-audit-issues`）；`gaps.py` v2 标 `speech_like`；`studio init` 自动审计；`transcribe.py` v2（模型 auto、hotwords-only 术语提示、去复读 `dedupe_loops`、能量漏听 `rescue`、`edit/asr_report.json`、`studio transcribe`）；`build_official_preview.py` 接管底纹轮换 `grid/dots/none/lines` + `tk-scan` 仅首张 + `ladder` 新布局 + hero/number/flow/versus 动效加层；`core.validate` 增 `ladder`/`decor`；`export_project.py` 3.8.0；`format.v5.json`→5.16。**验证**：第 3 期旧工程审计 FAIL（0.21–1.73s 漏 1.52s）、第 1/2 期 PASS；原片 118s 转写 427 词/补回 2 段/仍漏 0/片头口误已识别；临时工程重建预览 JS 语法通过 + 静帧抽检（接管 1 网格+扫描线、接管 2 点阵无扫描线、接管 3 留白、ladder、hero/number/flow 新层）；`check_skill --integration` 见下。
 - **3.7.1**：第 3 期（`sharp_contrast`）实剪暴露的两个缺陷 —— ① `make_audio.py` 响度归一：旧写法「premix 线性增益，真峰值顶破 −1.4 dBTP 就钳住」在 hard 档（sharp_contrast / bold_poster，音效峰值 0.58、事件 52 条，前级 alimiter 0.81 已贴顶）下只放行 +0.2 dB，成片卡在 −21.2 LUFS 报「响度或峰值超标」；改为「给增益 → 编码 → 量 LUFS → 把残差补进增益」迭代 ≤4 轮（残差 ≤0.4 LU 停），第 3 期实测 gain +7.5 dB → **−16.1 LUFS / TP −1.4 dBFS**（人声-配乐差值中位 13.0 dB，gate 12）。② `build_official_preview.splitCaptionText` 15 字自动折行把 `解决 / 像样 / 文字 / 80%到90%` 从中间劈开（保护词只有 40 个、`到` 不算数字）→ PROTECT 补 `解决 像样 文字 排版 转曲 分层 图片 生成 创意 落地 乱码 效果图 识别 版的问题`，NUM 加 `到 至`。`format.v5.json`→5.15；`export_project.py` 3.7.1；`check_skill` 增 2 条断言。第 3 期交付：93.87s / 2816 帧 / footage 99.5% / 3 接管（rows·terminal·deck）/ 12 节点 / 3 大字 / 6 标注 / 1 B-roll / 52 音效 / avcheck 0 偏移（+5ms）。
