@@ -114,6 +114,34 @@ HTML = r"""<!DOCTYPE html>
 </body></html>
 """
 
+POSTER_CSS = r"""
+  /* 3.8.4 poster theme (bold_poster 大字海报封面): 亮黄底 + 墨黑巨字 + 红块 + 硬边阴影 */
+  body .cover.poster { background: radial-gradient(900px 760px at 50% 10%, #FFDD66 0%, #FFD23F 46%, #FFC414 100%); }
+  body .cover.poster .grid { background-image: radial-gradient(rgba(20,20,20,0.16) 2.4px, transparent 2.8px); background-size: 40px 40px; -webkit-mask-image: none; mask-image: none; }
+  body .cover.poster .glowA, body .cover.poster .glowB, body .cover.poster .scan { display: none; }
+  body .cover.poster .shade-top { background: linear-gradient(180deg, #FFD23F 0%, #FFD23F 29%, rgba(255,210,63,0.86) 34%, rgba(255,210,63,0) 43%); }
+  body .cover.poster .shade-bot { background: linear-gradient(0deg, #FFD23F 0%, #FFD23F 10%, rgba(255,210,63,0.72) 16%, rgba(255,210,63,0) 25%); }
+  body .cover.poster .bar-top, body .cover.poster .bar-bot { background: #141414; height: 18px; }
+  body .cover.poster .corner { border-color: #141414; border-width: 7px; }
+  body .cover.poster .kicker { left: 70px; top: 78px; background: #141414; color: #FFD23F; padding: 10px 28px; border-radius: 6px; font-size: 40px; letter-spacing: 0.10em; text-shadow: none; box-shadow: 10px 10px 0 #E5342B; }
+  body .cover.poster .kicker i { background: #E5342B; box-shadow: none; width: 44px; height: 8px; }
+  body .cover.poster .badge { background: #E5342B; border: 10px solid #141414; box-shadow: 12px 12px 0 #141414; border-radius: 50%; }
+  body .cover.poster .badge b { color: #FFD23F; text-shadow: 4px 4px 0 #141414; font-size: 62px; }
+  body .cover.poster .badge span { color: #FFF4D6; }
+  body .cover.poster .title { left: 66px; top: 188px; }
+  body .cover.poster .y { color: #E5342B; font-size: 292px; text-shadow: 12px 12px 0 #141414; transform: skewX(-6deg); letter-spacing: -0.03em; }
+  body .cover.poster .l1 { color: #141414; text-shadow: none; margin-top: 10px; font-size: 150px; letter-spacing: 0.01em; }
+  body .cover.poster .l2 { color: #141414; text-shadow: none; font-size: 150px; }
+  body .cover.poster .l2 em { color: #141414; font-style: normal; }
+  body .cover.poster .l2 u { background: #E5342B; height: 22px; bottom: 0px; border-radius: 0; transform: skewX(-12deg); opacity: 1; }
+  body .cover.poster .subwrap { bottom: 238px; }
+  body .cover.poster .sub { background: #141414; color: #FFD23F; border: 4px solid #141414; border-radius: 8px; box-shadow: 12px 12px 0 #E5342B; font-size: 50px; }
+  body .cover.poster .sub b { color: #FFD23F; }
+  body .cover.poster .foot { color: #141414; text-shadow: none; }
+  body .cover.poster .foot .name { background: #E5342B; color: #fff; border-radius: 4px; transform: skewX(-8deg); padding: 8px 28px; }
+  body .cover.poster .tag { left: 74px; bottom: 146px; color: #141414; font-weight: 900; letter-spacing: 0.14em; }
+"""
+
 REQUIRED_COPY = ["--time", "--kicker", "--year", "--line1", "--line2", "--sub"]
 
 
@@ -145,6 +173,8 @@ def main():
     ap.add_argument("--tag", default="", help="左下角小字（可选；不给不渲染）")
     ap.add_argument("--layout", choices=["top", "bottom"], default="top",
                     help="封面构图：top=上字下人（默认）；bottom=上图下字")
+    ap.add_argument("--theme", choices=["dark", "poster"], default="dark",
+                    help="封面配色主题：dark=深色科技（默认）；poster=亮黄大字海报（bold_poster 用）")
     ap.add_argument("--name", default="高龙")
     ap.add_argument("--role", default="毕昇云图文广告品牌创始人")
     ap.add_argument("--badge-num", default="320+")
@@ -194,12 +224,14 @@ def main():
     if r.returncode != 0 or not frame.exists():
         sys.exit("frame extract failed: " + r.stderr[-400:])
     tag_html = f'<div class="tag">{esc(a.tag)}</div>' if a.tag.strip() else ""
-    html = (HTML.replace("__LAYOUT__", a.layout)
+    html = (HTML.replace("__LAYOUT__", a.layout + (" poster" if a.theme == "poster" else ""))
             .replace("__KICKER__", esc(a.kicker)).replace("__YEAR__", esc(a.year))
             .replace("__LINE1__", esc(a.line1)).replace("__LINE2__", esc(a.line2))
             .replace("__SUB__", esc(a.sub)).replace("__NAME__", esc(a.name)).replace("__ROLE__", esc(a.role))
             .replace("__BADGE_NUM__", esc(a.badge_num)).replace("__BADGE_TEXT__", esc(a.badge_text))
             .replace("__TAG_HTML__", tag_html))
+    if a.theme == "poster":
+        html = html.replace("</style></head>", "</style><style>" + POSTER_CSS + "</style></head>")
     (out / "cover.html").write_text(html, encoding="utf-8")
     edge = a.edge or find_edge()
     if not edge:
@@ -219,13 +251,13 @@ def main():
     sq = out / "cover_1080x1440.jpg"
     subprocess.run([a.ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(png), "-vf", "crop=1080:1440:0:0", "-q:v", "2", str(sq)],check=True)
     meta = {"png": str(png), "jpg": str(jpg), "jpg_3x4": str(sq), "frame": str(frame), "time": a.time,
-            "size": [1080, 1920], "layout": a.layout, "html": str(out / "cover.html"),
+            "size": [1080, 1920], "layout": a.layout, "theme": a.theme, "html": str(out / "cover.html"),
             "copy": {"kicker": a.kicker, "year": a.year, "line1": a.line1, "line2": a.line2,
                      "sub": a.sub, "tag": a.tag, "name": a.name, "role": a.role,
                      "badge": f"{a.badge_num} {a.badge_text}".strip()}}
     (out / "cover.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     shutil.rmtree(prof,ignore_errors=True)
-    print("MAKE_COVER_OK", png, f"[layout={a.layout}]")
+    print("MAKE_COVER_OK", png, f"[layout={a.layout} theme={a.theme}]")
     return 0
 
 

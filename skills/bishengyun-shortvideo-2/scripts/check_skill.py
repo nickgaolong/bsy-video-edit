@@ -13,7 +13,7 @@ def main():
     files=['SKILL.md','运行.bat','requirements.txt','NOTICE-hyperframes.md','NOTICE-opus-motion.md','runtime/gsap.min.js','templates/brand.json','templates/format.v5.json','templates/takeover.template.json','templates/styles.json','templates/content_brief.template.json','references/07-style-variation.md','references/08-source-guard-beauty.md','references/09-cream-editorial.md','references/10-opus-motions.md','models/mobilenetv2-12.onnx','models/synset.txt']
     files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit asr_audit noise_events own_assets'.split()]
     check(all((ROOT/f).is_file() for f in files),'文件清单')
-    check('3.8.3' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.8.3','版本一致')
+    check('3.8.4' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.8.4','版本一致')
     for f in ROOT.glob('templates/*.json'):read(f)
     check(read(ROOT/'templates/brand.json')['badge_num']=='320+','品牌资料与模板')
     scripts=ROOT/'scripts'
@@ -240,7 +240,7 @@ def main():
               "奶油包：圆角 PIP 底距 208（让位双行字幕）+ 新配方音效")
         _fmt5 = read(ROOT / "templates/format.v5.json")
         _lr = {x["id"]: x for x in _fmt5.get("layout_recipes", [])}
-        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14", "5.15", "5.16", "5.17")
+        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14", "5.15", "5.16", "5.17", "5.18")
               and any("opus-motion-library" in x.get("repo", "") for x in _fmt5.get("motion_sources", [])),
               "format 契约：3 个新配方 + opus 来源 + 5.11/5.12")
         _rp2 = (ROOT / "scripts/render_parallel.py").read_text(encoding="utf-8")
@@ -251,7 +251,7 @@ def main():
         check("深色风格使用奶油向配方" in _core and "'doc-mark','key-card','paper-strip'" in _core, "深色风格误用奶油向配方时 core.validate 给出 footage_match 风险警告")
         _diff = (ROOT / "scripts/check_episode_diff.py").read_text(encoding="utf-8")
         check('feat.setdefault("fp"' in _diff, "check_episode_diff：从目录读上期 episode_diff.json 时合并顶层 fp（不再永远基线不足）")
-        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14", "5.15", "5.16", "5.17") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
+        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14", "5.15", "5.16", "5.17", "5.18") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
 
         # ---- 3.2.0: ip_guard / tighten / beauty ----
         import numpy as _np
@@ -438,7 +438,7 @@ def main():
         check("audit_gate" in _st3 and "allow-audit-issues" in _st3 and "'audit'" in _st3 and "'transcribe'" in _st3 and "asr_audit.json" in _st3,
               "studio：render 前口播审计硬门 + audit/transcribe 动作")
         _fmt6 = read(ROOT / "templates/format.v5.json")
-        check(_fmt6["version"] == "5.17" and "ladder" in _fmt6["takeover"]["layouts"] and "asr_audit" in _fmt6 and "ring" in _fmt6["takeover"]["layouts"] and "float" in _fmt6["takeover"]["layouts"] and "noise_events" in _fmt6, "format 契约 5.17：ring/float / noise_events / broll card")
+        check(_fmt6["version"] in ("5.17", "5.18") and "ladder" in _fmt6["takeover"]["layouts"] and "asr_audit" in _fmt6 and "ring" in _fmt6["takeover"]["layouts"] and "float" in _fmt6["takeover"]["layouts"] and "noise_events" in _fmt6, "format 契约 5.17：ring/float / noise_events / broll card")
 
         # ---- 3.8.1: 咳嗽候选 + cut-noise + 自有素材 + 截图卡 + ring/float 布局 ----
         import numpy as _np
@@ -481,8 +481,8 @@ def main():
         # ---- 3.8.2: 剪口淡入淡出（硬剪不再爆音）----
         _tg2 = (ROOT / "scripts/tighten.py").read_text(encoding="utf-8")
         check("afade=t=in:st=0" in _tg2 and "afade=t=out:st=" in _tg2, "tighten：每段剪口 8ms 淡入淡出（afade）")
-        check(read(ROOT / "templates/format.v5.json")["skill_version"] == "3.8.3" and read(ROOT / "templates/format.v5.json")["version"] == "5.17",
-              "format：skill_version 3.8.3 / 契约仍 5.17")
+        check(read(ROOT / "templates/format.v5.json")["skill_version"] == "3.8.4" and read(ROOT / "templates/format.v5.json")["version"] == "5.18",
+              "format：skill_version 3.8.4 / 契约 5.18")
         _pv3 = (ROOT / "scripts/build_official_preview.py").read_text(encoding="utf-8")
         check("body.t-cream #broll.mode-card .br-no { color: #1E1F22" in _pv3 and "body.t-cream #broll.mode-card .br-cat" in _pv3 and "body.t-cream #broll.mode-card .br-bar" in _pv3,
               "奶油主题：自有素材截图卡头部（序号/来源/标签/顶条）深字红标")
@@ -490,6 +490,17 @@ def main():
         check("rx, ry = (sx1 - sx0) / float(dw)" in _rp3 and "ins * rx" in _rp3 and "ins * ry" in _rp3,
               "pip_match：内缩按源/成片同比例换算（圆角 PIP 校验不误判）")
 
+        # ---- 3.8.4: poster theme for bold_poster (亮黄海报) ----
+        _bd = next(x for x in read(ROOT / "templates/styles.json")["styles"] if x["id"] == "bold_poster")
+        check(_bd.get("theme") == "poster" and _bd["recipes"]["number"] == ["counter-roll"] and _bd["takeover"]["layouts"]["2"] == "poster",
+              "bold_poster 风格包：theme=poster（亮黄海报）+ 配方/布局不变")
+        check("body.t-poster #stage" in _pv3 and "body.t-poster .v-takeover .tk-bg::after" in _pv3 and "body.t-poster .v-takeover .tk-foot:empty" in _pv3
+              and "const POSTER = STYLE.theme === 'poster'" in _pv3 and "document.body.classList.add('t-poster')" in _pv3
+              and "POSTER ? 0.55 : 0.32" in _pv3 and "body.t-poster .v-versus .vs-panel.right" in _pv3,
+              "预览：body.t-poster 海报主题 + POSTER/LIGHT 分支（接管/标注/已读项亮度）")
+        _mc4 = (ROOT / "scripts/make_cover.py").read_text(encoding="utf-8")
+        check('"--theme"' in _mc4 and "POSTER_CSS" in _mc4 and '"poster"' in _mc4 and "palette" in read(ROOT / "templates/format.v5.json")["theme_poster"],
+              "make_cover：--theme poster 海报封面 + format theme_poster 契约")
         if a.integration:
             src=p/'src.mp4'
             dst=p/'dst.mp4'

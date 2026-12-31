@@ -1,13 +1,15 @@
 ---
 name: bishengyun-shortvideo-2
-description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.8.3）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：5 套深色动效 + 奶油编辑浅色纸感；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
+description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.8.4）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：4 套深色动效 + 奶油编辑纸感 + 大字海报亮黄海报；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
 metadata:
-  version: "3.8.3"
+  version: "3.8.4"
 ---
 
-# 毕昇云专属短视频自动剪辑 3.8（3.8.3）
+# 毕昇云专属短视频自动剪辑 3.8（3.8.4）
 
 统一入口 `scripts/studio.py`（Windows：`运行.bat <动作>`）。工程/工程包/临时文件统一放 **D:/BSY-Video/**（见 `D:/BSY-Video/README_存放方案.md`；C 盘只留已安装技能）。所有工程使用独立目录，原片、已有成片和手工草稿保留；**任何产物不覆盖同名文件**（换版本名或先移走旧文件）。对话里给出的文件优先。历史工程用于参考时复制到新目录。未经要求不发布，不登记剪映，不上传视频和客户资料。
+
+**3.8.4 新主题 poster（大字海报）：亮黄底 + 墨黑巨字 + 红块（第 3 期换样式 v7，2026-12-31）**：高总看完 tech_pulse 版（v6）说「这还是第一个版本啊」——查证属实：六套风格里只有 cream_editorial 带 `theme`（浅色纸感），其余五套 `theme` 为空 → 全部落到同一个深蓝夜空主题，换 tech_pulse 只换了配方/版式/大字，底色、PIP 圈、字幕条和 v1 一模一样。本次给 `bold_poster 大字海报` 加 `theme: "poster"`，并在 `build_official_preview.py` 新增 `body.t-poster` 整套浅黄海报主题：底 `#FFD23F` 网点、墨黑 `#141414`、正红 `#E5342B`、纸卡 `#FFF9E8` + 3px 墨边 + 6px 硬阴影；`#caption` 黑条黄底边、字幕热词黄；`#pipRing` 墨圈+黄圈+黑底黄字名牌；hero/number/focus/warn/flow/list/stamp/compare-split/punch/broll 卡全部换成纸卡或黄字墨描边；接管 `tk-bg` 亮黄网点、`tk-title` 墨字红硬影、poster 布局 `ps-line` 墨线红序号红下划线、rows/grid 纸卡；空 `tk-foot:empty` 隐藏；JS 增 `POSTER/LIGHT` 分支（stagger 行高、rows/grid 接管内联底色、标注墨色+黄描边、poster 已读项 0.55）。`make_cover.py` 加 `--theme poster`（亮黄海报封面：墨底黄字眉标+红影、红章黄字、红年份墨影、墨字红下划线、墨底黄字副标）。`format.v5.json` 5.18 / skill_version 3.8.4。**验证**：第 3 期 v7 bold_poster+poster：2698 帧 / 89.98s / footage match 100% / 接管 PIP alive 0.844·0.874·0.866 / audit PASS(1 warn 同前) / −16.0 LUFS TP −1.5 / 8 窗音画 +5.0ms / 差异指纹 10/10 PASS；20 张静帧逐块核对（开场大字/警示条/数字/hero/三张接管/资料卡/对比/清单/问句/收尾）。**边界**：poster 是浅底但保留圆形 PIP（几何不变，故不走圆角 PIP 校验）；cream 专属配方在 poster 下仍会被 core.validate 提示；配乐沿用 `bgm_inspired` −22dB（−18 时人声-配乐余量不够 12dB 闸门）。
 
 **3.8.3 奶油编辑截图卡头部配色修复（第 3 期换样式，2026-12-31）**：第 3 期由 sharp_contrast 换成 cream_editorial（浅色纸感）后，自有素材截图卡（mode=card）顶部的「自有素材 01 / 04」、来源、分类标签、顶部色条沿用了深色主题的浅蓝/白字，在浅色纸面上几乎看不见 → `body.t-cream #broll.mode-card` 的 `.br-no/.br-credit/.br-cat/.br-bar` 改为深字 `#1E1F22` + 红标 `#E5533A`；全幅照片 B-roll 仍是深底，不改。同版修 `render_parallel.pip_match`：圆角 PIP 的核对窗口原来在母版侧与成片侧都各减 10px，但两侧像素尺度不同（572×822 vs 216×310），两个窗口长宽比差约 1.8%，PIP 明明对齐也被判成不符（match_rate 0.86 < 0.90 直接 FAIL）；改为内缩按同一比例换算到两侧，实测 MAD 2 → 1.7。
 
@@ -150,6 +152,7 @@ Windows 下从本目录运行 `运行.bat`；本机批处理负责选择已有 P
 
 ## 版本记录
 
+- **3.8.4**：新主题 poster（bold_poster 大字海报）：亮黄底 `#FFD23F` + 墨黑 `#141414` + 正红 `#E5342B` + 纸卡 `#FFF9E8` 硬阴影；`build_official_preview.py` 新增 `body.t-poster` CSS 块与 `POSTER/LIGHT` JS 分支（hero/number/focus/warn/flow/list/stamp/compare-split/punch/接管 poster·rows·grid/broll 全重上色，空 `tk-foot:empty` 隐藏，poster 已读项 0.55）；`styles.json` bold_poster `theme:poster`；`make_cover.py --theme poster`；`format.v5.json` 5.18 / skill_version 3.8.4。
 - **3.8.3**：奶油编辑（cream）主题下自有素材截图卡头部改深字红标（`body.t-cream #broll.mode-card .br-no/.br-credit/.br-cat/.br-bar`）；`render_parallel.pip_match` 内缩按源/成片同比例换算（修圆角 PIP 误判）。
 - **3.8.2**：漏剪的两次咳嗽：切点残余 + 咳在字上（第 3 期 v2 复核）—— `tighten.py` 每段音频加 8ms `afade` 淡入淡出（硬剪口不再爆音）；`studio cut-noise` 再切 v2 母版 `"0.00-0.50,24.78-25.13"`（91.68→90.83s，开头残音 + 中间捂嘴咳）；咳吃掉「构思」两字 → 同步删 SRT 第 12 条 / 词轴残字 / CONTENT_LOGIC quote 的「构思」；br-01 截图卡提前到 23.95 盖住捂嘴帧；`format.v5.json` 5.17 / skill_version 3.8.2。**验证**：v3c 90.83s / 2724 帧 / footage 99.2% / PIP alive 0.844,0.904,0.852 / audit PASS（error 0）；开头 0.0–0.4s 纯人声、24.0–24.5s 截图卡遮盖；合成音频 tighten drop [1.0,1.4] → 3.60s OK。
 - **3.8.1**：咳嗽/口误剪除 + 自有素材截图卡 + 文字环绕/漂浮（第 3 期成片反馈）—— 新增 `scripts/noise_events.py`（候选 + `qa/noise_sheet.jpg`）、`scripts/own_assets.py`（manifest 关键词 + `assets/own/index.json`）；`tighten.py --drop` + `studio cut-noise --ranges`（重排 SRT/词轴，`qa/noise_cuts.json`）；`studio noise`；`planner` 自有素材优先（`mode:'card'`）；`build_official_preview.py` B-roll 截图卡模式 + 接管 `ring`（文字环绕）/ `float`（错落漂浮）+ `core.validate` 放行；`export_project.py` 3.8.1；`format.v5.json`→5.17。**验证**：第 3 期剪掉开场口误 2.02s + 咳嗽 0.17s（93.87→91.68s，audit FAIL→PASS），3 张自有截图以截图卡出现（26.0/70.3/84.8s 静帧核对），`ring` 静帧核对，重渲 2750 帧 footage 99.4% / 接管 PIP alive 0.864/0.904/0.85 / 混音 -16.0 LUFS TP -1.5 / 人声-配乐中位 12.9dB；`check_skill --integration` 见下。\n- **3.8.0**：口播审计 + 转写识别力 + 接管底纹轮换（第 3 期复盘）—— 新增 `scripts/asr_audit.py`（`qa/asr_audit.json`；`unrecognized_speech`/`duplicate_caption` error，`silent_caption`/`caption_not_heard`/`asr_loop`/`lines_missing` warn；`studio audit`；`studio render` 硬门 + `--allow-audit-issues`）；`gaps.py` v2 标 `speech_like`；`studio init` 自动审计；`transcribe.py` v2（模型 auto、hotwords-only 术语提示、去复读 `dedupe_loops`、能量漏听 `rescue`、`edit/asr_report.json`、`studio transcribe`）；`build_official_preview.py` 接管底纹轮换 `grid/dots/none/lines` + `tk-scan` 仅首张 + `ladder` 新布局 + hero/number/flow/versus 动效加层；`core.validate` 增 `ladder`/`decor`；`export_project.py` 3.8.0；`format.v5.json`→5.16。**验证**：第 3 期旧工程审计 FAIL（0.21–1.73s 漏 1.52s）、第 1/2 期 PASS；原片 118s 转写 427 词/补回 2 段/仍漏 0/片头口误已识别；临时工程重建预览 JS 语法通过 + 静帧抽检（接管 1 网格+扫描线、接管 2 点阵无扫描线、接管 3 留白、ladder、hero/number/flow 新层）；`check_skill --integration` 见下。

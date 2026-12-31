@@ -1,5 +1,5 @@
 {
-  "version": "5.17",
+  "version": "5.18",
   "canvas": {
     "w": 720,
     "h": 1272,
@@ -302,7 +302,7 @@
       "use": "doc-mark / key-card / paper-strip / b-roll sheen techniques re-implemented in HTML/CSS/GSAP (see NOTICE-opus-motion.md)"
     }
   ],
-  "skill_version": "3.8.3",
+  "skill_version": "3.8.4",
   "broll": {
     "min_items": 0,
     "default_seconds": 2.4,
@@ -422,7 +422,8 @@
     "5.14": "3.7.0: sfx-kit (CC0, wyzowl) integration — sample engine + semantic kind map + sync placement + speech ducking + tier per style + countup/number-land kinds; references/12-sfx-kit.md; NOTICE-sfx-kit.md",
     "5.15": "3.7.1 (found on ep3 sharp_contrast, 2026-12-31): (1) make_audio loudness normalisation now iterates gain -> encode -> re-measure (<=4 passes, stop at |residual|<=0.4 LU) instead of clamping linear gain at -1.4 dBTP once: hard-tier styles (sharp_contrast / bold_poster: 52 sfx events, bus peak 0.58) sat on the premix limiter and got stuck at -21.2 LUFS; ep3 now lands at -16.1 LUFS / TP -1.4 dBFS. (2) splitCaptionText PROTECT list + NUM class extended (解决 像样 文字 排版 转曲 分层 图片 生成 创意 落地 乱码 效果图 识别 版的问题; 到 至 count as numeric) so 15-char auto-wrap stops splitting 解决/像样/文字/80%到90% mid-word.",
     "5.16": "3.8.0 (found on ep3 sharp_contrast, 2026-12-31): (1) asr_audit.py + render gate - ep3 kept a false-start sentence as \"silence\" and the ASR never heard it, so the film repeated its first line; audit compares energy speech spans with captions (unrecognized_speech, duplicate_caption = error; silent_caption, caption_not_heard, asr_loop = warn) and gaps.py marks gaps with >=0.40s continuous energy as speech_like/unrecognized_speech. (2) transcribe.py: auto model pick, hotwords-only glossary (script text in initial_prompt makes small loop), anti-loop decode + dedupe_loops, energy-based rescue pass for unheard >=0.4s spans, asr_report.json. (3) preview: takeover decor rotation (grid/dots/none/lines), tk-scan only on first takeover, new ladder layout, richer hero/number/flow/versus layers.",
-    "5.17": "3.8.1 (ep3 v2 feedback, 2026-12-31): (1) noise_events.py 咳嗽/清嗓候选 + qa/noise_sheet.jpg 复核联系表; tighten --drop / studio cut-noise 剪复核确认的区间并重排字幕与词轴; (2) own_assets.py 自有素材接入 (manifest keywords) + planner 优先自有素材 + preview broll mode=card 截图卡（不裁界面，带标题/说明/光扫）; (3) takeover 新布局 ring（文字环绕：词卡绕中心徽章成环、整体摆动）与 float（词卡错落斜排漂浮）; core.validate 放行 ring 2-4 / float 2-5."
+    "5.17": "3.8.1 (ep3 v2 feedback, 2026-12-31): (1) noise_events.py 咳嗽/清嗓候选 + qa/noise_sheet.jpg 复核联系表; tighten --drop / studio cut-noise 剪复核确认的区间并重排字幕与词轴; (2) own_assets.py 自有素材接入 (manifest keywords) + planner 优先自有素材 + preview broll mode=card 截图卡（不裁界面，带标题/说明/光扫）; (3) takeover 新布局 ring（文字环绕：词卡绕中心徽章成环、整体摆动）与 float（词卡错落斜排漂浮）; core.validate 放行 ring 2-4 / float 2-5.",
+    "5.18": "3.8.4 (style #6 needs a real light theme, 2026-12-31): bold_poster 大字海报 gets theme=poster (bright yellow field #FFD23F + ink #141414 + red #E5342B + paper cards #FFF9E8 + hard offset shadows) in build_official_preview.py (body.t-poster block + POSTER/LIGHT JS branches: stagger heights, takeover rows/grid inline colors, callout ink + yellow halo, poster-layout dim 0.55) so it no longer shares the night navy canvas; make_cover.py --theme poster."
   },
   "brand_identity": {
     "speaker": "高龙",
@@ -521,5 +522,24 @@
     "rule": "20ms帧/10ms步长：rms>=floor+16dB & 自相关周期 voi<0.50 & 200-6000Hz谱平坦度>=0.38 & 重心800-5000Hz & 连续>=0.12s → 候选（cough: >=0.14s 且 平坦度>=0.42 且 voi<=0.45）",
     "caveat": "声学候选与 x/sh/j/q/c/ch 声母高度重叠（第 3 期 17 个候选全是擦音声母，真咳嗽 15.42-15.59 反而没命中）→ 只作候选清单 + 联系表，剪除前必须复核（手捂嘴/闭眼/低头），确认后 studio cut-noise --ranges",
     "cuts": "studio cut-noise --ranges '0.00-2.02,15.42-15.59' → tighten(drop=…) 剪除并重排 SRT/词轴，记录 qa/noise_cuts.json"
+  },
+  "theme_poster": {
+    "pack": "bold_poster 大字海报",
+    "palette": {
+      "paper": "#FFD23F",
+      "paper2": "#FFC414",
+      "ink": "#141414",
+      "red": "#E5342B",
+      "card": "#FFF9E8",
+      "card2": "#FFE38A",
+      "muted": "rgba(20,20,20,0.66)"
+    },
+    "media": "same as night themes: full-frame presenter + circular PIP top-right; only typography/cards/takeover field are re-skinned (no geometry change, footage/pip gates unchanged)",
+    "hidden_layers": "#fxLayer #hudWrap #flash hidden; caption = solid #141414 bar with 8px hard shadow + yellow bottom inset",
+    "punch": "words yellow #FFD23F with 5px ink + 3px outline; kicker ink chip / yellow text; q-mark red; sub ink chip / yellow text",
+    "takeover": "yellow field #FFD23F with ink halftone dots; ink title with 5px red shadow; poster layout = 4px ink rules, red idx, red underline, ink fill (past items dim 0.55); rows/grid = paper cards #FFF9E8 with 3px ink border + 6px hard shadow; empty .tk-foot hidden",
+    "cards": "warning/flow/list/focus/number hero all re-skinned on paper cards (#FFF9E8) with 3px ink border + hard shadow; hero ribbon ink with yellow title and red offset; stamp red seal with ink shadow; broll card on yellow with ink border/frame",
+    "cover": "make_cover.py --theme poster: yellow field + halftone, ink chip kicker with red shadow, red badge with ink ring, giant red year with ink offset, ink lines with red underline, ink sub pill with red shadow",
+    "gate_note": "theme=poster is a light canvas but keeps the night PIP mode (no rounded dest) -> cream-only recipes still warn in core.validate; not used by bold_poster recipes"
   }
 }

@@ -495,7 +495,8 @@
     {
       "id": "bold_poster",
       "name": "大字海报",
-      "mood": "金句/观点输出、字大有压迫感、低音厚度",
+      "theme": "poster",
+      "mood": "金句/观点输出、字大有压迫感、低音厚度（亮黄底 + 墨黑巨字 + 红块 + 硬边阴影）",
       "opening": {
         "mode": "bigtext",
         "kicker": "毕昇云 · 一句话"

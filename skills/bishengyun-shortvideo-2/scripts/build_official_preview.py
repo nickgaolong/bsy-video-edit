@@ -696,6 +696,113 @@ HTML = r"""<!DOCTYPE html>
   /* ---- B-roll light sweep (from image light-sweep / glint): a soft anamorphic sheen crosses each photo once ---- */
   #broll .br-sheen { position: absolute; top: -10%; left: 0; width: 260px; height: 120%; background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.10) 30%, rgba(255,255,255,0.40) 50%, rgba(255,255,255,0.10) 70%, rgba(255,255,255,0) 100%); transform: translateX(-320px) skewX(-14deg); opacity: 0; mix-blend-mode: screen; pointer-events: none; }
   body.t-cream #broll .br-sheen { mix-blend-mode: soft-light; opacity: 0; }
+
+  /* ================= 3.8.4: poster theme (bold_poster 大字海报: 亮黄底 + 墨黑巨字 + 红块 + 硬边阴影) ================= */
+  body.t-poster #stage { background: radial-gradient(900px 780px at 50% 22%, #FFD94F 0%, #FFCE2A 60%, #FFC10F 100%); }
+  body.t-poster #fxLayer, body.t-poster #hudWrap, body.t-poster #flash { display: none !important; }
+  body.t-poster #caption { background: #141414; border-color: #141414; border-radius: 8px;
+    box-shadow: 8px 8px 0 rgba(20,20,20,0.30), inset 0 -5px 0 #FFD23F; text-shadow: none; }
+  body.t-poster #caption .cap-hot { color: #FFD23F; }
+  body.t-poster #pipRing { box-shadow: 0 0 0 5px #141414, 0 0 0 10px #FFD23F, 0 16px 30px rgba(20,15,0,0.42); }
+  body.t-poster #pipRing .pip-dash { display: none; }
+  body.t-poster #pipRing .pip-tag { background: #141414; color: #FFD23F; border-color: #141414; border-radius: 4px; box-shadow: none; }
+  /* hero */
+  body.t-poster .v-hero .hero-tag .tag { background: #E5342B !important; color: #fff !important; border-radius: 4px; box-shadow: none; }
+  body.t-poster .v-hero .hero-ribbon { background: #141414; border-radius: 4px; box-shadow: 8px 8px 0 #E5342B; transform: rotate(-1.2deg); }
+  body.t-poster .v-hero .hero-title { color: #FFD23F; text-shadow: none; transform: none; }
+  body.t-poster .v-hero .hero-sub { background: transparent; border: none; color: #FFD23F; margin-top: 8px;
+    text-shadow: 3px 3px 0 #141414, -2px -2px 0 #141414, 2px -2px 0 #141414, -2px 2px 0 #141414; }
+  /* number */
+  body.t-poster .v-number .num-title { color: #FFD23F; text-shadow: 3px 3px 0 #141414, -2px -2px 0 #141414, 2px -2px 0 #141414, -2px 2px 0 #141414; }
+  body.t-poster .v-number .num-big { color: #FFD23F; text-shadow: 6px 6px 0 #141414, -3px -3px 0 #141414, 3px -3px 0 #141414, -3px 3px 0 #141414, 3px 3px 0 #141414; }
+  body.t-poster .v-number .num-unit { color: #FFD23F; text-shadow: 3px 3px 0 #141414, -2px -2px 0 #141414, 2px -2px 0 #141414, -2px 2px 0 #141414; }
+  body.t-poster .v-number .num-desc { background: #FFF9E8; color: #141414; border: 3px solid #141414; border-radius: 8px; box-shadow: 6px 6px 0 #141414; text-shadow: none; }
+  body.t-poster .v-number .num-rule { background: #141414; }
+  /* focus */
+  body.t-poster .v-focus .fc-panel { background: #FFF9E8; border: 3px solid #141414; border-radius: 10px; box-shadow: 8px 8px 0 #141414; }
+  body.t-poster .v-focus .fc-c { border-color: #E5342B; }
+  body.t-poster .v-focus .fc-title { color: #141414; text-shadow: none; }
+  body.t-poster .v-focus .fc-item { background: #FFE38A; border: 2px solid #141414; color: #141414; }
+  body.t-poster .v-focus .fc-scan { background: linear-gradient(180deg, transparent, rgba(229,52,43,0.24)); }
+  /* warning bar */
+  body.t-poster .v-warn { background: #FFF9E8; border: 3px solid #141414; border-radius: 8px; box-shadow: 8px 8px 0 #141414; clip-path: none; }
+  body.t-poster .v-warn .warn-stripes { height: 12px; background: repeating-linear-gradient(45deg, #141414 0 14px, #FFD23F 14px 28px); }
+  body.t-poster .v-warn .warn-badge { background: #E5342B; color: #fff; border-radius: 4px; }
+  body.t-poster .v-warn .warn-title { color: #141414; text-shadow: none; font-weight: 900; }
+  body.t-poster .v-warn .warn-chip { color: #141414; background: #FFE38A; border: 2px solid #141414; border-radius: 4px; font-weight: 800; }
+  /* flow (connector-flow) */
+  body.t-poster .v-flow .flow-title { color: #FFD23F; text-shadow: 3px 3px 0 #141414, -2px -2px 0 #141414, 2px -2px 0 #141414, -2px 2px 0 #141414; font-weight: 900; }
+  body.t-poster .v-flow .flow-chip { background: #FFF9E8; color: #141414; border: 3px solid #141414; border-radius: 8px; box-shadow: 4px 4px 0 #141414; }
+  body.t-poster .v-flow .flow-chip b { background: #141414; color: #FFD23F; }
+  body.t-poster .v-flow.causal .flow-chip { background: #FFF9E8; color: #141414; border: 3px solid #141414; }
+  body.t-poster .v-flow.causal .flow-chip b { background: #E5342B; color: #fff; }
+  body.t-poster .v-flow .flow-arrow { color: #FFD23F; text-shadow: 2px 2px 0 #141414; }
+  body.t-poster .v-flow .flow-rule { background: #141414; border-radius: 0; }
+  body.t-poster .v-flow .flow-run { background: #E5342B; box-shadow: none; border-radius: 0; }
+  /* list */
+  body.t-poster .v-list .list-title { color: #FFD23F; text-shadow: 3px 3px 0 #141414, -2px -2px 0 #141414, 2px -2px 0 #141414, -2px 2px 0 #141414; }
+  body.t-poster .v-list .list-row { background: #FFF9E8; color: #141414; border: 3px solid #141414; border-left: 10px solid #E5342B; border-radius: 6px; box-shadow: 6px 6px 0 #141414; }
+  body.t-poster .v-list .list-check { background: #141414; }
+  /* approval stamp */
+  body.t-poster .v-stamp .stamp-seal { background: #E5342B; border-color: #141414; box-shadow: 8px 8px 0 #141414; }
+  body.t-poster .v-stamp .seal-top { color: #FFE9C8; }
+  body.t-poster .v-stamp .seal-main { color: #fff; text-shadow: none; }
+  body.t-poster .v-stamp .stamp-note { background: #141414; border-color: #141414; color: #FFD23F; text-shadow: none; }
+  body.t-poster .v-stamp .stamp-ring { border-color: #E5342B; }
+  /* punch */
+  body.t-poster #punch .pn-word, body.t-poster #punch .pn-q-text { color: #FFD23F;
+    text-shadow: 5px 5px 0 #141414, -3px -3px 0 #141414, 3px -3px 0 #141414, -3px 3px 0 #141414, 3px 3px 0 #141414; }
+  body.t-poster #punch .pn-kicker { color: #FFD23F; background: #141414; padding: 4px 16px; border-radius: 4px; text-shadow: none; }
+  body.t-poster #punch .pn-kicker i { background: #E5342B; box-shadow: none; }
+  body.t-poster #punch .pn-flash, body.t-poster #punch .pn-ghost, body.t-poster #punch .pn-wm,
+  body.t-poster #punch .pn-q-ghost, body.t-poster #punch .pn-q-rings { display: none; }
+  body.t-poster #punch .pn-q-mark { color: #E5342B; text-shadow: 4px 4px 0 #141414; }
+  body.t-poster #punch .pn-sub { background: #141414; border-color: #141414; color: #FFD23F; border-radius: 4px; text-shadow: none; }
+  /* takeover on poster: yellow field, ink type, red accents */
+  body.t-poster .v-takeover .tk-bg { background: radial-gradient(900px 780px at 50% 20%, #FFD94F 0%, #FFCE2A 58%, #FFC10F 100%); }
+  body.t-poster .v-takeover .tk-bg::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(20,20,20,.15) 1.5px, transparent 1.7px); background-size: 24px 24px; }
+  body.t-poster .v-takeover .tk-photo, body.t-poster .v-takeover .tk-grid, body.t-poster .v-takeover .tk-dots, body.t-poster .v-takeover .tk-lines,
+  body.t-poster .v-takeover .tk-glow, body.t-poster .v-takeover .tk-scan, body.t-poster .v-takeover .tk-backnum, body.t-poster .v-takeover .tk-code { display: none; }
+  body.t-poster .v-takeover .tk-kicker { color: #141414; }
+  body.t-poster .v-takeover .tk-kicker .dot { background: #E5342B; box-shadow: none; }
+  body.t-poster .v-takeover .tk-title { color: #141414; text-shadow: 5px 5px 0 #E5342B; }
+  body.t-poster .v-takeover .tk-ghost, body.t-poster .v-takeover .tk-mark, body.t-poster .v-takeover .tk-bar { display: none; }
+  body.t-poster .v-takeover .tk-foot { background: #141414; color: #FFD23F; border: 1px solid #141414; border-left: 8px solid #E5342B; border-radius: 4px; }
+  body.t-poster .v-takeover .tk-foot:empty { display: none; }
+  body.t-poster .v-takeover .ps-line { border-bottom: 4px solid #141414; }
+  body.t-poster .v-takeover .ps-line .ps-idx { color: #E5342B; }
+  body.t-poster .v-takeover .ps-line .ps-outline { -webkit-text-stroke: 2.5px rgba(20,20,20,0.45); }
+  body.t-poster .v-takeover .ps-line .ps-fill { color: #141414; text-shadow: none; }
+  body.t-poster .v-takeover .ps-line .ps-underline { background: #E5342B; height: 10px; bottom: 6px; }
+  body.t-poster .v-takeover .ps-line .ps-sheen { display: none; }
+  body.t-poster .v-takeover .tk-board.rows .tk-item { background: #FFF9E8; border: 3px solid #141414; border-radius: 8px; clip-path: none; box-shadow: 6px 6px 0 #141414; }
+  body.t-poster .v-takeover .tk-board.rows .tk-idx { color: #E5342B; }
+  body.t-poster .v-takeover .tk-board.rows .tk-label { color: #141414; }
+  body.t-poster .v-takeover .tk-board.grid .tk-item { background: #FFF9E8; border: 3px solid #141414; border-radius: 8px; clip-path: none; box-shadow: 6px 6px 0 #141414; }
+  body.t-poster .v-takeover .tk-board.grid .tk-idx { color: #E5342B; }
+  body.t-poster .v-takeover .tk-board.grid .tk-label { color: #141414; text-shadow: none; }
+  /* broll card */
+  body.t-poster #broll { background: #141414; }
+  body.t-poster #broll.mode-card { background: radial-gradient(120% 78% at 50% 40%, #FFD94F 0%, #FFC414 78%); }
+  body.t-poster #broll .br-card-frame { border: 4px solid #141414; border-radius: 10px; box-shadow: 10px 10px 0 #141414; }
+  body.t-poster #broll .br-card-cap b { color: #141414; text-shadow: none; }
+  body.t-poster #broll .br-card-cap span { color: rgba(20,20,20,0.66); }
+  body.t-poster #broll.mode-card .br-bar { background: #141414; height: 8px; }
+  body.t-poster #broll.mode-card .br-no { color: #141414; text-shadow: none; }
+  body.t-poster #broll.mode-card .br-no i { background: #E5342B; box-shadow: none; }
+  body.t-poster #broll.mode-card .br-credit { color: rgba(20,20,20,0.66); text-shadow: none; }
+  body.t-poster #broll.mode-card .br-cat { background: #141414; border-color: #141414; color: #FFD23F; border-radius: 4px; text-shadow: none; }
+  body.t-poster #broll .br-sheen { opacity: 0; }
+  /* semantic tag chips on poster: black chip + yellow text (hero tag stays red) */
+  body.t-poster .motion .tag, body.t-poster #punch .tag { background: #141414 !important; color: #FFD23F !important; border-radius: 4px; box-shadow: none; }
+  /* compare-split (versus) */
+  body.t-poster .v-versus .vs-title { color: #FFD23F; text-shadow: 3px 3px 0 #141414, -2px -2px 0 #141414, 2px -2px 0 #141414, -2px 2px 0 #141414; }
+  body.t-poster .v-versus .vs-panel { clip-path: none; border: 3px solid #141414; border-radius: 8px; box-shadow: 6px 6px 0 #141414; }
+  body.t-poster .v-versus .vs-panel.left { background: #FFF9E8; color: #141414; border: 3px solid #141414; }
+  body.t-poster .v-versus .vs-panel.right { background: #E5342B; color: #FFF9E8; border: 3px solid #141414; }
+  body.t-poster .v-versus .vs-ring { border-color: #141414; }
+  body.t-poster .v-versus .vs-badge { background: #FFD23F; color: #141414; border: 4px solid #141414; box-shadow: 4px 4px 0 #141414; }
 </style>
 </head>
 <body>
@@ -856,8 +963,11 @@ const SCRAMBLE_GLYPHS = '01<>/#%+=_ABCDEFXZ';
 const PIP = DATA.pip;
 const STYLE = DATA.style || {};
 const CREAM = STYLE.theme === 'cream';
+const POSTER = STYLE.theme === 'poster';
+const LIGHT = CREAM || POSTER;
 const PIP_ROUND = PIP.mode === 'rounded' && !!(PIP.dest || []).length;
 if (CREAM) document.body.classList.add('t-cream');
+if (POSTER) document.body.classList.add('t-poster');
 if (PIP_ROUND) {
   const pr = document.getElementById('pipRing');
   pr.style.left = PIP.dest[0] + 'px'; pr.style.top = PIP.dest[1] + 'px';
@@ -1076,8 +1186,8 @@ function buildNode(n){
     const parts = splitParts(rawBody, /[|｜]/);
     const items = parts.length ? parts : (n.preview_title || n.title ? [n.preview_title || n.title] : []);
     const head = (parts.length && title) ? '<div class="cp-head">' + title + '</div>' : '';
-    const st = (CREAM || items.length > 4) ? 112 : 100;
-    const gapY = (CREAM || items.length > 4) ? 108 : 96;
+    const st = (LIGHT || items.length > 4) ? 112 : 100;
+    const gapY = (LIGHT || items.length > 4) ? 108 : 96;
     const fs = items.length > 4 ? 36 : 42;
     el.innerHTML = head + items.map((p, i) =>
       '<div class="cp-chip" style="left:' + (56 + i * 82) + 'px;top:' + (330 + i * 108) + 'px;font-size:' + fs + 'px">'
@@ -1566,7 +1676,7 @@ function animatePoster(el, cfg, items, s){
     if (ul) tl.to(ul, { scaleX: 1, duration: 0.46, ease: 'power2.out' }, rt + 0.12);
     if (idx) tl.fromTo(idx, { scale: 1.7, autoAlpha: 0.2 }, { scale: 1, autoAlpha: 1, duration: 0.32, ease: 'back.out(2)' }, rt + 0.02);
     if (sheen) tl.fromTo(sheen, { x: -200, autoAlpha: 0.85 }, { x: 760, autoAlpha: 0, duration: 0.62, ease: 'power1.inOut' }, rt + 0.06);
-    if (i > 0) tl.to(items[i - 1], { autoAlpha: 0.32, duration: 0.3 }, rt);
+    if (i > 0) tl.to(items[i - 1], { autoAlpha: (POSTER ? 0.55 : 0.32), duration: 0.3 }, rt);
   });
 }
 function animateRing(el, cfg, items, s, d){
@@ -1650,11 +1760,11 @@ function animateTakeover(n, el, idx){
   else if (layout === 'poster') animatePoster(el, cfg, items, s);
   else {
     const reveal0 = s + 0.4 + 0.25;
-    const TKBG = CREAM ? 'rgba(255,255,255,0.58)' : 'rgba(10,20,38,0.74)';
-    const TKBG_ON = CREAM ? '#ffffff' : 'rgba(34,52,86,0.88)';
-    const TKBD = CREAM ? 'rgba(0,0,0,0.05)' : 'rgba(110,193,255,0.28)';
-    const TKBD_ON = CREAM ? 'rgba(229,83,58,0.85)' : 'rgba(255,179,71,0.95)';
-    const TKBD_OFF = CREAM ? 'rgba(0,0,0,0.05)' : 'rgba(110,193,255,0.30)';
+    const TKBG = CREAM ? 'rgba(255,255,255,0.58)' : (POSTER ? '#FFF9E8' : 'rgba(10,20,38,0.74)');
+    const TKBG_ON = CREAM ? '#ffffff' : (POSTER ? '#FFE38A' : 'rgba(34,52,86,0.88)');
+    const TKBD = CREAM ? 'rgba(0,0,0,0.05)' : (POSTER ? 'rgba(20,20,20,0.85)' : 'rgba(110,193,255,0.28)');
+    const TKBD_ON = CREAM ? 'rgba(229,83,58,0.85)' : (POSTER ? '#E5342B' : 'rgba(255,179,71,0.95)');
+    const TKBD_OFF = CREAM ? 'rgba(0,0,0,0.05)' : (POSTER ? 'rgba(20,20,20,0.28)' : 'rgba(110,193,255,0.30)');
     items.forEach((it, i) => {
       const label = it.querySelector('.tk-label'), ghost = it.querySelector('.tk-ghost'), bar = it.querySelector('.tk-bar > i');
       const itCfg = cfg.items[i] || {};
@@ -2194,7 +2304,7 @@ function buildEmph(capIdx){
       paths.push(pe);
     } else if (e.style === 'callout'){
       // hand-drawn ellipse + elbow leader + arrow head + kai-style label (reference teardown 2026-12-25)
-      const col = e.color || (CREAM ? '#E5533A' : '#FFB347');
+      const col = e.color || (CREAM ? '#E5533A' : (POSTER ? '#141414' : '#FFB347'));
       const MS = MARKER_STYLES.circle;
       const nx = document.createElementNS(NS, 'svg');
       nx.setAttribute('x', (x0 + w * -0.12).toFixed(1));
@@ -2251,7 +2361,7 @@ function buildEmph(capIdx){
       txt.setAttribute('font-family', '"KaiTi","STKaiti","Kaiti SC",serif');
       txt.setAttribute('font-weight', '700'); txt.setAttribute('font-size', String(fs));
       txt.setAttribute('letter-spacing', '2'); txt.setAttribute('fill', col);
-      txt.setAttribute('paint-order', 'stroke'); txt.setAttribute('stroke', CREAM ? 'rgba(255,252,246,0.92)' : 'rgba(5,10,18,0.85)');
+      txt.setAttribute('paint-order', 'stroke'); txt.setAttribute('stroke', CREAM ? 'rgba(255,252,246,0.92)' : (POSTER ? 'rgba(255,217,79,0.95)' : 'rgba(5,10,18,0.85)'));
       txt.setAttribute('stroke-width', '6'); txt.setAttribute('stroke-linejoin', 'round');
       txt.setAttribute('opacity', '0');
       txt.textContent = label;
