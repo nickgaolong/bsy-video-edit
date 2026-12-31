@@ -1,11 +1,11 @@
 ---
 name: bishengyun-shortvideo-2
-description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.7.0）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：5 套深色动效 + 奶油编辑浅色纸感；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
+description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.7.1）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：5 套深色动效 + 奶油编辑浅色纸感；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
 metadata:
-  version: "3.7.0"
+  version: "3.7.1"
 ---
 
-# 毕昇云专属短视频自动剪辑 3.7
+# 毕昇云专属短视频自动剪辑 3.7（3.7.1）
 
 统一入口 `scripts/studio.py`（Windows：`运行.bat <动作>`）。工程/工程包/临时文件统一放 **D:/BSY-Video/**（见 `D:/BSY-Video/README_存放方案.md`；C 盘只留已安装技能）。所有工程使用独立目录，原片、已有成片和手工草稿保留；**任何产物不覆盖同名文件**（换版本名或先移走旧文件）。对话里给出的文件优先。历史工程用于参考时复制到新目录。未经要求不发布，不登记剪映，不上传视频和客户资料。
 
@@ -124,6 +124,7 @@ Windows 下从本目录运行 `运行.bat`；本机批处理负责选择已有 P
 
 ## 版本记录
 
+- **3.7.1**：第 3 期（`sharp_contrast`）实剪暴露的两个缺陷 —— ① `make_audio.py` 响度归一：旧写法「premix 线性增益，真峰值顶破 −1.4 dBTP 就钳住」在 hard 档（sharp_contrast / bold_poster，音效峰值 0.58、事件 52 条，前级 alimiter 0.81 已贴顶）下只放行 +0.2 dB，成片卡在 −21.2 LUFS 报「响度或峰值超标」；改为「给增益 → 编码 → 量 LUFS → 把残差补进增益」迭代 ≤4 轮（残差 ≤0.4 LU 停），第 3 期实测 gain +7.5 dB → **−16.1 LUFS / TP −1.4 dBFS**（人声-配乐差值中位 13.0 dB，gate 12）。② `build_official_preview.splitCaptionText` 15 字自动折行把 `解决 / 像样 / 文字 / 80%到90%` 从中间劈开（保护词只有 40 个、`到` 不算数字）→ PROTECT 补 `解决 像样 文字 排版 转曲 分层 图片 生成 创意 落地 乱码 效果图 识别 版的问题`，NUM 加 `到 至`。`format.v5.json`→5.15；`export_project.py` 3.7.1；`check_skill` 增 2 条断言。第 3 期交付：93.87s / 2816 帧 / footage 99.5% / 3 接管（rows·terminal·deck）/ 12 节点 / 3 大字 / 6 标注 / 1 B-roll / 52 音效 / avcheck 0 偏移（+5ms）。
 - **3.7.0**：sfx-kit（CC0）采样音效库 + 语义选型 —— 新增 `scripts/sfxkit.py`、`assets/sfxkit/`（48/320 音 + index.json + LICENSE，sha256 核对）、`NOTICE-sfx-kit.md`、`references/12-sfx-kit.md`；`build_sfx_plan.py` 计划升 v3：读 `style.sfx.tier`/`kit_overrides`、读字幕判 `in_speech`，给每条事件写 `sid/sync_at/rate/t_play/trim_s/kit_gain/duck_db`，新增 `countup`/`number-land` kind（counter-roll 改 `data-countup-medium`→`data-number-land`）；`sfx_synth.py` 新增 kit 引擎（24bit WAV 读入、重采样+rate、裁头、校准增益、让位、`--engine auto|kit|synth`；synth 回落加 countup/number-land 合成臂；verify 支持 start 与 floor）；`make_audio.py` 音效窗口校验改用 `t_play`；`styles.json` 六套加 `tier`（medium/soft/hard/soft/hard/soft）、五套 `number=[countup,number-land]`、cream/bold `kit_overrides`（foley-paper-slide/foley-card-touch、celebration-popper）；`format.v5.json`→5.14；`export_project.py` 3.7.0 + 纳入 assets/sfxkit 与 NOTICE-sfx-kit；`check_skill` 新增 9 条。**验证**：4 套风格合成工程 `ok==events`；第 2 期副本 `studio audio --replace` → engine=kit 36/36、min_diff −0.1 dB、bus peak 0.14、混音 −16.5 LUFS/TP −1.6/差值中位 17.5；`--engine synth` 回落自检通过；`check_skill --integration` 93 项全过。
 - **3.6.0**：koubou-video-edit（MIT）方法论移植 —— 新增 `scripts/gaps.py`（词轴语义空档 + 夹层杂声，`qa/gaps.json`，`studio gaps`）、`scripts/subs_align.py`（`lines.txt` 字符级 difflib 对齐 + 可读性提醒）、`scripts/avcheck.py`（解码报错/真峰值/音画互相关 ±1 帧，`studio avcheck`）；`tighten.py` 增 `--protect` 与 `protected_skipped`；`studio init` 增 `--gap-policy tight|natural|off`（natural：只压 ≥1.0s 到 0.42s）并在 init 末尾自动写 `qa/gaps.json`；`studio audio` 增 `--voice-master soft|off`、`--target-lufs`（默认 −16）并转发给 `make_audio.py`；`make_audio.py` 重写为「人声母带链（EQ+两级压缩+去齿音）→ 混音 → 线性补增益+限幅 0.83（留 AAC 过冲）→ 人声-配乐差值分窗门禁（中位 ≥12 dB）」，报告含 `balance`；`build_official_preview.py` 字幕支持 `punch.json` `hot_words` 点黄（`.cap-hot`，奶油 `#FFC974`，未命中 warning）；`format.v5.json`→5.13；`export_project.py` 3.6.0 + 纳入 `NOTICE-koubou.md`；新增 `references/11-koubou-lessons.md`、`NOTICE-koubou.md`、SKILL 交付纪律三条。**验证**：第 2 期工程副本重做 audio → −16.3 LUFS / TP −1.6 / balance 中位 17.5 dB（最低 12.0）PASS、36/36 音效；avcheck 第 2 期成片 4 窗 0.0ms；gaps 第 2 期母版 ≥0.8s 仅 1 处；subs_align 40 行回归对齐率 100%（起止差 ≤0.04s）；热词点黄静帧确认；`check_skill --integration` 82 项全过（新增 11 条）。
 - **3.5.1**：奶油向配方适用边界 + 工具修复 —— 第 2 期（warm_story）首渲 v1 用 `key-card`×2 / `check-chips` / `orbit` 接管，`footage_match` 81.2% 失败（卡片下沿进入 600×450+60+300 的人脸/胸口比对区；`orbit` 最小 reveal 时基 `s+1.5+0.9i` 也与 3 句快节奏主张对不上），改用 `warning-shake / impact-pop / counter-roll×3 / focus-frame / stagger-list`+`rows` 接管后 99.64% 通过；`core.validate` 对非 cream 风格使用 `section-head/check-chips/stamp-slam/doc-mark/key-card/paper-strip` 出 warning；`check_episode_diff._load_prev` 合并顶层 `fp`（原先从目录读上期永远基线不足；第 2 期 vs 第 1 期复测 10/10 维不同 PASS）；`export_project.py` version 3.5.1；`format.v5.json`→5.12（`theme_cream.gate_note`）；`references/10-opus-motions.md` 增「闸门口径」节。

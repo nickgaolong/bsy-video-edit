@@ -169,15 +169,27 @@ def main():
         require(r.returncode==0,"混音失败 "+((r.stderr or "")[-400:]))
         pre=loudness("ffmpeg",mix0)
         gain=0.0
-        if a.target_lufs and a.target_lufs!=0 and pre["integrated_lufs"] is not None:
-            gain=a.target_lufs-pre["integrated_lufs"]
-            if pre["true_peak_dbfs"] is not None and pre["true_peak_dbfs"]+gain>-1.4:
-                gain=-1.4-pre["true_peak_dbfs"]
         file=stage/out.name
-        r=subprocess.run(["ffmpeg","-v","error","-y","-i",str(mix0),"-af",f"volume={gain:.2f}dB,alimiter=limit=0.83:attack=5:release=80:level=0",
-                          "-c:a","aac","-b:a","192k","-ar","44100","-ac","2",str(file)],capture_output=True,text=True,encoding="utf-8",errors="replace")
-        require(r.returncode==0,"编码失败 "+((r.stderr or "")[-400:]))
-        mix=loudness("ffmpeg",file)
+        # 3.7.1: 响度归一改为「限幅后迭代收敛」。旧写法在线性增益会顶破真峰值时把它钳到 -1.4 dBTP，硬档风格
+        # （sharp_contrast / bold_poster，音效峰值高、事件多）前级限幅后 LUFS 只有 -21，钳完永远到不了 -16。
+        # 现在：先按 pre LUFS 给初始增益，编码→量→把残差补进增益再编，最多 4 轮；残差 <=0.4 LU 提前停。
+        if a.target_lufs and a.target_lufs!=0 and pre["integrated_lufs"] is not None:
+            gain=max(-12.0,min(18.0,a.target_lufs-pre["integrated_lufs"]))
+            mix=None
+            for _pass in range(4):
+                r=subprocess.run(["ffmpeg","-v","error","-y","-i",str(mix0),"-af",f"volume={gain:.2f}dB,alimiter=limit=0.83:attack=5:release=80:level=0",
+                                  "-c:a","aac","-b:a","192k","-ar","44100","-ac","2",str(file)],capture_output=True,text=True,encoding="utf-8",errors="replace")
+                require(r.returncode==0,"编码失败 "+((r.stderr or "")[-400:]))
+                mix=loudness("ffmpeg",file)
+                if mix["integrated_lufs"] is None: break
+                err=a.target_lufs-mix["integrated_lufs"]
+                if abs(err)<=0.4 or _pass==3: break
+                gain=round(max(-12.0,min(18.0,gain+err)),2)
+        else:
+            r=subprocess.run(["ffmpeg","-v","error","-y","-i",str(mix0),"-af",f"volume={gain:.2f}dB,alimiter=limit=0.83:attack=5:release=80:level=0",
+                              "-c:a","aac","-b:a","192k","-ar","44100","-ac","2",str(file)],capture_output=True,text=True,encoding="utf-8",errors="replace")
+            require(r.returncode==0,"编码失败 "+((r.stderr or "")[-400:]))
+            mix=loudness("ffmpeg",file)
         require(abs(ffprobe_duration("ffprobe",file)-dur)<=.06,"音画长度差超出 60ms")
         require(all(c["signal"] for c in cues),"音效窗口检测到静音")
         if a.target_lufs and a.target_lufs!=0:

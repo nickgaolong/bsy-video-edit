@@ -21,7 +21,7 @@ def verify(p, final):
     tk, br, pu = cfg(p)
     require(set(tk['nodes']) == {w['node_id'] for w in rep.get('takeover_pip', []) if w.get('ok')}, '接管检查不完整')
     require(len(br['items']) == len(rep.get('broll_windows', [])), '素材窗口未检查')
-    return dict(version='3.7.0', file=final.name, style_id=read(p / 'preview/style.json', {}).get('style_id', ''),
+    return dict(version='3.7.1', file=final.name, style_id=read(p / 'preview/style.json', {}).get('style_id', ''),
                 frames=n, duration_s=float(streams['video']['duration']),
                 audio_packets=packets, final_sha256=sha(final), master_sha256=review['master'],
                 footage_match_rate=rep['footage_match']['match_rate'], takeover=rep.get('takeover_pip', []),

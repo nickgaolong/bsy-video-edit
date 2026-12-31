@@ -1,5 +1,5 @@
 {
-  "version": "5.14",
+  "version": "5.15",
   "canvas": {
     "w": 720,
     "h": 1272,
@@ -298,7 +298,7 @@
       "use": "doc-mark / key-card / paper-strip / b-roll sheen techniques re-implemented in HTML/CSS/GSAP (see NOTICE-opus-motion.md)"
     }
   ],
-  "skill_version": "3.7.0",
+  "skill_version": "3.7.1",
   "broll": {
     "min_items": 0,
     "default_seconds": 2.4,
@@ -414,7 +414,8 @@
     "5.11": "3.5.0: opus-motion-library (MIT) ports as 3 new recipes — doc-mark (paper evidence card: red ellipse + marker wipe + red block slam), key-card (paragraph *key phrase* marker wipes + 记住这句 box), paper-strip (unrolling paper strips + red seal); b-roll light sweep per photo; cream rounded PIP bottom 146→208 (clears 2-line captions); pip_match skips shrink-in (<1.15s) and b-roll windows",
     "5.12": "3.5.1: dark-theme guard — core.validate warns when cream-only recipes (section-head/check-chips/stamp-slam/doc-mark/key-card/paper-strip) are used on non-cream packs (they intrude the footage_match face crop 60..660 x 300..750; ep2 v1 failed at 81.2%, v2 with top-band recipes 99.6%); check_episode_diff fix: directory-sourced prev episode now merges top-level fp (was always 基线不足)",
     "5.13": "3.6.0: koubou-video-edit (MIT) lessons — gaps.py semantic gaps; tighten --protect; studio init --gap-policy natural|tight|off; subs_align.py; caption hot_words; make_audio voice-master + -16 LUFS target + balance gate; avcheck.py A/V sync; references/11-koubou-lessons.md; NOTICE-koubou.md",
-    "5.14": "3.7.0: sfx-kit (CC0, wyzowl) integration — sample engine + semantic kind map + sync placement + speech ducking + tier per style + countup/number-land kinds; references/12-sfx-kit.md; NOTICE-sfx-kit.md"
+    "5.14": "3.7.0: sfx-kit (CC0, wyzowl) integration — sample engine + semantic kind map + sync placement + speech ducking + tier per style + countup/number-land kinds; references/12-sfx-kit.md; NOTICE-sfx-kit.md",
+    "5.15": "3.7.1 (found on ep3 sharp_contrast, 2026-12-31): (1) make_audio loudness normalisation now iterates gain -> encode -> re-measure (<=4 passes, stop at |residual|<=0.4 LU) instead of clamping linear gain at -1.4 dBTP once: hard-tier styles (sharp_contrast / bold_poster: 52 sfx events, bus peak 0.58) sat on the premix limiter and got stuck at -21.2 LUFS; ep3 now lands at -16.1 LUFS / TP -1.4 dBFS. (2) splitCaptionText PROTECT list + NUM class extended (解决 像样 文字 排版 转曲 分层 图片 生成 创意 落地 乱码 效果图 识别 版的问题; 到 至 count as numeric) so 15-char auto-wrap stops splitting 解决/像样/文字/80%到90% mid-word."
   },
   "brand_identity": {
     "speaker": "高龙",

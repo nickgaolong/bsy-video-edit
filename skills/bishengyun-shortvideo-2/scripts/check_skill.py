@@ -13,7 +13,7 @@ def main():
     files=['SKILL.md','运行.bat','requirements.txt','NOTICE-hyperframes.md','NOTICE-opus-motion.md','runtime/gsap.min.js','templates/brand.json','templates/format.v5.json','templates/takeover.template.json','templates/styles.json','templates/content_brief.template.json','references/07-style-variation.md','references/08-source-guard-beauty.md','references/09-cream-editorial.md','references/10-opus-motions.md','models/mobilenetv2-12.onnx','models/synset.txt']
     files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit'.split()]
     check(all((ROOT/f).is_file() for f in files),'文件清单')
-    check('3.7.0' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.7.0','版本一致')
+    check('3.7.1' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.7.1','版本一致')
     for f in ROOT.glob('templates/*.json'):read(f)
     check(read(ROOT/'templates/brand.json')['badge_num']=='320+','品牌资料与模板')
     scripts=ROOT/'scripts'
@@ -240,7 +240,7 @@ def main():
               "奶油包：圆角 PIP 底距 208（让位双行字幕）+ 新配方音效")
         _fmt5 = read(ROOT / "templates/format.v5.json")
         _lr = {x["id"]: x for x in _fmt5.get("layout_recipes", [])}
-        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14")
+        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14", "5.15")
               and any("opus-motion-library" in x.get("repo", "") for x in _fmt5.get("motion_sources", [])),
               "format 契约：3 个新配方 + opus 来源 + 5.11/5.12")
         _rp2 = (ROOT / "scripts/render_parallel.py").read_text(encoding="utf-8")
@@ -251,7 +251,7 @@ def main():
         check("深色风格使用奶油向配方" in _core and "'doc-mark','key-card','paper-strip'" in _core, "深色风格误用奶油向配方时 core.validate 给出 footage_match 风险警告")
         _diff = (ROOT / "scripts/check_episode_diff.py").read_text(encoding="utf-8")
         check('feat.setdefault("fp"' in _diff, "check_episode_diff：从目录读上期 episode_diff.json 时合并顶层 fp（不再永远基线不足）")
-        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
+        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14", "5.15") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
 
         # ---- 3.2.0: ip_guard / tighten / beauty ----
         import numpy as _np
@@ -400,6 +400,12 @@ def main():
               "sfx-kit 引擎：采样总线逐条电平达标（engine=kit）")
         check((ROOT / "NOTICE-sfx-kit.md").is_file() and "wyzowl" in (ROOT / "NOTICE-sfx-kit.md").read_text(encoding="utf8").lower(),
               "NOTICE-sfx-kit.md 记录 CC0 来源")
+        # ---- 3.7.1: loudness iteration + caption wrap protection ----
+        _ma2 = (ROOT / "scripts/make_audio.py").read_text(encoding="utf-8")
+        check("for _pass in range(4)" in _ma2 and "abs(err)<=0.4" in _ma2 and "gain=round(max(-12.0,min(18.0,gain+err)),2)" in _ma2,
+              "make_audio：响度归一改限幅后迭代收敛（硬档音效峰值高时不再被一次性钳死在 -21 LUFS）")
+        check(all(w in _bp2 for w in ("'解决','像样','文字'", "'版的问题'", "两点到至]")) and "const NUM = /[0-9" in _bp2,
+              "字幕折行：PROTECT 补 解决/像样/文字 等词、到/至 计入数字保护（不再把 80%到90% 或 文字 劈开）")
 
         if a.integration:
             src=p/'src.mp4'

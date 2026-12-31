@@ -2,7 +2,7 @@
 
 > 毕昇云（bishengyun.com）图文广告连锁自用的短视频剪辑 skill：把一条口播原片做成可发布的竖版成片（720×1272 / 30fps），自带原片把关、停顿压缩、人脸美颜、风格化动效与接管版式、素材、音效配乐、字幕、封面、渲染闸门与工程包交付。
 
-技能本体在 [`skills/bishengyun-shortvideo-2/`](skills/bishengyun-shortvideo-2/)。版本 **3.7.0**（2026-12-30）。
+技能本体在 [`skills/bishengyun-shortvideo-2/`](skills/bishengyun-shortvideo-2/)。版本 **3.7.1**（2026-12-31）。
 
 ## 它做什么
 
