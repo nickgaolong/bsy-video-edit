@@ -177,7 +177,12 @@ def render_kept(src: Path, out: Path, kept: list[tuple[float, float]], info: dic
         parts.append(f"[vin{i}]trim=start_frame={f0}:end_frame={f1},setpts=PTS-STARTPTS[v{i}];")
         labels.append(f"[v{i}]")
         if info["audio"]:
-            parts.append(f"[ain{i}]atrim=start={a:.6f}:end={b:.6f},asetpts=PTS-STARTPTS[a{i}];")
+            # 3.8.2: 每段首尾 8ms 淡入淡出 —— 硬剪口（tighten 压停顿 / cut-noise 剪咳嗽）不再有咔哒爆音
+            dur = max(0.0, b - a)
+            fd = min(0.008, dur / 4.0)
+            fo = max(0.0, dur - fd)
+            parts.append(f"[ain{i}]atrim=start={a:.6f}:end={b:.6f},asetpts=PTS-STARTPTS,"
+                         f"afade=t=in:st=0:d={fd:.4f},afade=t=out:st={fo:.4f}:d={fd:.4f}[a{i}];")
             labels.append(f"[a{i}]")
     parts.append("".join(labels) + f"concat=n={n}:v=1:a={int(info['audio'])}[v]" + ("[a]" if info["audio"] else ""))
     graph = "".join(parts)

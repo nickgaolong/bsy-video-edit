@@ -13,7 +13,7 @@ def main():
     files=['SKILL.md','运行.bat','requirements.txt','NOTICE-hyperframes.md','NOTICE-opus-motion.md','runtime/gsap.min.js','templates/brand.json','templates/format.v5.json','templates/takeover.template.json','templates/styles.json','templates/content_brief.template.json','references/07-style-variation.md','references/08-source-guard-beauty.md','references/09-cream-editorial.md','references/10-opus-motions.md','models/mobilenetv2-12.onnx','models/synset.txt']
     files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit asr_audit noise_events own_assets'.split()]
     check(all((ROOT/f).is_file() for f in files),'文件清单')
-    check('3.8.1' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.8.1','版本一致')
+    check('3.8.2' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.8.2','版本一致')
     for f in ROOT.glob('templates/*.json'):read(f)
     check(read(ROOT/'templates/brand.json')['badge_num']=='320+','品牌资料与模板')
     scripts=ROOT/'scripts'
@@ -477,6 +477,12 @@ def main():
               "studio：cut-noise 剪复核区间（重排 SRT/词轴）+ noise 候选与联系表")
         _pl4 = (ROOT / "scripts/planner.py").read_text(encoding="utf-8")
         check("own_items" in _pl4 and "mode='card'" in _pl4 and "_own_match" in _pl4, "planner：自有素材优先于图库，写成 mode=card 截图卡")
+
+        # ---- 3.8.2: 剪口淡入淡出（硬剪不再爆音）----
+        _tg2 = (ROOT / "scripts/tighten.py").read_text(encoding="utf-8")
+        check("afade=t=in:st=0" in _tg2 and "afade=t=out:st=" in _tg2, "tighten：每段剪口 8ms 淡入淡出（afade）")
+        check(read(ROOT / "templates/format.v5.json")["skill_version"] == "3.8.2" and read(ROOT / "templates/format.v5.json")["version"] == "5.17",
+              "format：skill_version 3.8.2 / 契约仍 5.17")
 
         if a.integration:
             src=p/'src.mp4'

@@ -1,13 +1,21 @@
 ---
 name: bishengyun-shortvideo-2
-description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.8.1）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：5 套深色动效 + 奶油编辑浅色纸感；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
+description: 为毕昇云、高龙（毕昇云图文广告品牌创始人）和图文广告门店制作竖版口播视频（3.8.2）。用于原片把关（只留 IP 本人：按基频+提示语剔除女编导领读/拍摄提示）、压缩长停顿、人脸美颜、粗剪、剪后字幕、图文行业素材筛选与本地识别、分项动效与右上角圆形画中画、每期差异化风格包（6 套：5 套深色动效 + 奶油编辑浅色纸感；按口播内容自动推荐风格、动效/版式/音效/封面/配乐轮换）、音效合成与配乐混音、成片复核和可重渲工程交付。
 metadata:
-  version: "3.8.1"
+  version: "3.8.2"
 ---
 
-# 毕昇云专属短视频自动剪辑 3.8（3.8.1）
+# 毕昇云专属短视频自动剪辑 3.8（3.8.2）
 
 统一入口 `scripts/studio.py`（Windows：`运行.bat <动作>`）。工程/工程包/临时文件统一放 **D:/BSY-Video/**（见 `D:/BSY-Video/README_存放方案.md`；C 盘只留已安装技能）。所有工程使用独立目录，原片、已有成片和手工草稿保留；**任何产物不覆盖同名文件**（换版本名或先移走旧文件）。对话里给出的文件优先。历史工程用于参考时复制到新目录。未经要求不发布，不登记剪映，不上传视频和客户资料。
+
+**3.8.2 漏剪的两次咳嗽：切点残余 + 咳在字上（第 3 期 v2 复核，2026-12-31）**：高总看完 v2 说「开头和中间有 2 次咳嗽，没有被去掉」。复核发现不是检测没扫到，而是两处都藏在「以为剪掉了」的地方：
+① **开头：上次 cut-noise 的切点没切干净。** v1 剪 `[0, 2.02]` 只剪掉口误句主体，v1 2.02–2.14 的短促尾音（−18dB）+ 2.14–2.50 静音留在了 v2 的 0.0–0.5s，而字幕后移后从 0.013 就起（字幕比声音早 0.5s）。修：直接对 v2 母版再 `studio cut-noise --ranges "0.00-0.50,24.78-25.13"`（91.68→90.83s），开头 0.0 起就是「为什么…」。
+② **中间：咳在词上，声学候选被当成声母。** v2 24.82–25.13（峰值 −17dB、0.16s，`noise_events` 之前只按 −20dB 的候选报过 24.94–25.10）正落在「构/思」的词轴时间里，但连续帧 24.60–25.06 是**拳头抵嘴 + 闭眼 + 低头**、紧接 24.94 转场 → 是真咳嗽，还顺带把「构思」两个字吃掉了。剪掉后字幕「你连构思一张…」对不上音：**同步删 SRT 第 12 条、词轴残字、CONTENT_LOGIC 对应 quote 的「构思」两字**（→「你连一张这样的像样的效果图，你都很难」）。
+③ **剪了声还要盖住脸。** 剪完 24.10/24.30 的画面仍是闭眼捂嘴（原 24.60–24.80 帧），看着像还在咳：把 br-01 截图卡起始提前到 23.95（淡入 0.15s 盖住）。
+④ **`tighten.py` 剪口加 8ms 淡入淡出**（每段 `afade` in/out）——硬切拼接的气声/咔哒不再出现（`cut-noise` 与压停顿共用这条路）。
+**验证**：v3c 90.83s / 2724 帧，footage 99.2%，接管 PIP alive 0.844/0.904/0.852，audit PASS（0 error）；开头 0.0–0.4s 纯人声无残音；24.0–24.5s 帧核对（23.95 起截图卡淡入遮盖）；合成音频测试 tighten 剪 [1.0,1.4] → 3.60s OK。
+**边界**：低声咳嗽压在字上时声学仍难与声母区分（这次靠画面连续帧 + 人耳复核）；**cut-noise 删掉整字后 SRT 文本不会自动删字**，需按 ② 手工同步 SRT/词轴/quote。
 
 **3.8.1 咳嗽/口误剪除 + 自有素材截图卡 + 文字环绕/漂浮（第 3 期成片反馈，2026-12-31）**：高总看完第 3 期成片提了三件事 —— ① 中间夹了一声咳嗽没去掉；② 放到 `03_素材库/自有素材/` 的 3 张毕昇云 AI 设计界面截图一张没用上；③ 中间特效老是那几样（想要文字环绕等），每条片子看着一个味。修了 5 件：
 ① **`scripts/noise_events.py`（新，`qa/noise_events.json` + `qa/noise_sheet.jpg`）**——20ms 帧/10ms 步长算 rms、自相关周期性、200–6000Hz 谱平坦度、频谱重心：`rms≥floor+16dB 且 voi<0.50 且 平坦度≥0.38 且 重心 800–5000Hz 且 连续≥0.12s` → 咳嗽/清嗓候选（`cough`：≥0.14s、平坦度≥0.42、voi≤0.45；否则 `noise`）；同时用 ffmpeg 把每处候选前/中/后 3 帧拼成 `qa/noise_sheet.jpg`。**边界（实测踩坑）**：声学候选和 x/sh/j/q/c/ch 声母几乎重叠 —— 第 3 期 17 个候选全是「想/是/瑕/简/使/实/创/些」的声母，真咳嗽（15.42–15.59s，手捂嘴、音量 -32dB）反而没被声学命中。所以**只当候选清单，必须看连续帧复核**（手捂嘴/闭眼/低头=咳嗽），确认后 `studio cut-noise --ranges "0.00-2.02,15.42-15.59"`。
@@ -140,6 +148,7 @@ Windows 下从本目录运行 `运行.bat`；本机批处理负责选择已有 P
 
 ## 版本记录
 
+- **3.8.2**：漏剪的两次咳嗽：切点残余 + 咳在字上（第 3 期 v2 复核）—— `tighten.py` 每段音频加 8ms `afade` 淡入淡出（硬剪口不再爆音）；`studio cut-noise` 再切 v2 母版 `"0.00-0.50,24.78-25.13"`（91.68→90.83s，开头残音 + 中间捂嘴咳）；咳吃掉「构思」两字 → 同步删 SRT 第 12 条 / 词轴残字 / CONTENT_LOGIC quote 的「构思」；br-01 截图卡提前到 23.95 盖住捂嘴帧；`format.v5.json` 5.17 / skill_version 3.8.2。**验证**：v3c 90.83s / 2724 帧 / footage 99.2% / PIP alive 0.844,0.904,0.852 / audit PASS（error 0）；开头 0.0–0.4s 纯人声、24.0–24.5s 截图卡遮盖；合成音频 tighten drop [1.0,1.4] → 3.60s OK。
 - **3.8.1**：咳嗽/口误剪除 + 自有素材截图卡 + 文字环绕/漂浮（第 3 期成片反馈）—— 新增 `scripts/noise_events.py`（候选 + `qa/noise_sheet.jpg`）、`scripts/own_assets.py`（manifest 关键词 + `assets/own/index.json`）；`tighten.py --drop` + `studio cut-noise --ranges`（重排 SRT/词轴，`qa/noise_cuts.json`）；`studio noise`；`planner` 自有素材优先（`mode:'card'`）；`build_official_preview.py` B-roll 截图卡模式 + 接管 `ring`（文字环绕）/ `float`（错落漂浮）+ `core.validate` 放行；`export_project.py` 3.8.1；`format.v5.json`→5.17。**验证**：第 3 期剪掉开场口误 2.02s + 咳嗽 0.17s（93.87→91.68s，audit FAIL→PASS），3 张自有截图以截图卡出现（26.0/70.3/84.8s 静帧核对），`ring` 静帧核对，重渲 2750 帧 footage 99.4% / 接管 PIP alive 0.864/0.904/0.85 / 混音 -16.0 LUFS TP -1.5 / 人声-配乐中位 12.9dB；`check_skill --integration` 见下。\n- **3.8.0**：口播审计 + 转写识别力 + 接管底纹轮换（第 3 期复盘）—— 新增 `scripts/asr_audit.py`（`qa/asr_audit.json`；`unrecognized_speech`/`duplicate_caption` error，`silent_caption`/`caption_not_heard`/`asr_loop`/`lines_missing` warn；`studio audit`；`studio render` 硬门 + `--allow-audit-issues`）；`gaps.py` v2 标 `speech_like`；`studio init` 自动审计；`transcribe.py` v2（模型 auto、hotwords-only 术语提示、去复读 `dedupe_loops`、能量漏听 `rescue`、`edit/asr_report.json`、`studio transcribe`）；`build_official_preview.py` 接管底纹轮换 `grid/dots/none/lines` + `tk-scan` 仅首张 + `ladder` 新布局 + hero/number/flow/versus 动效加层；`core.validate` 增 `ladder`/`decor`；`export_project.py` 3.8.0；`format.v5.json`→5.16。**验证**：第 3 期旧工程审计 FAIL（0.21–1.73s 漏 1.52s）、第 1/2 期 PASS；原片 118s 转写 427 词/补回 2 段/仍漏 0/片头口误已识别；临时工程重建预览 JS 语法通过 + 静帧抽检（接管 1 网格+扫描线、接管 2 点阵无扫描线、接管 3 留白、ladder、hero/number/flow 新层）；`check_skill --integration` 见下。
 - **3.7.1**：第 3 期（`sharp_contrast`）实剪暴露的两个缺陷 —— ① `make_audio.py` 响度归一：旧写法「premix 线性增益，真峰值顶破 −1.4 dBTP 就钳住」在 hard 档（sharp_contrast / bold_poster，音效峰值 0.58、事件 52 条，前级 alimiter 0.81 已贴顶）下只放行 +0.2 dB，成片卡在 −21.2 LUFS 报「响度或峰值超标」；改为「给增益 → 编码 → 量 LUFS → 把残差补进增益」迭代 ≤4 轮（残差 ≤0.4 LU 停），第 3 期实测 gain +7.5 dB → **−16.1 LUFS / TP −1.4 dBFS**（人声-配乐差值中位 13.0 dB，gate 12）。② `build_official_preview.splitCaptionText` 15 字自动折行把 `解决 / 像样 / 文字 / 80%到90%` 从中间劈开（保护词只有 40 个、`到` 不算数字）→ PROTECT 补 `解决 像样 文字 排版 转曲 分层 图片 生成 创意 落地 乱码 效果图 识别 版的问题`，NUM 加 `到 至`。`format.v5.json`→5.15；`export_project.py` 3.7.1；`check_skill` 增 2 条断言。第 3 期交付：93.87s / 2816 帧 / footage 99.5% / 3 接管（rows·terminal·deck）/ 12 节点 / 3 大字 / 6 标注 / 1 B-roll / 52 音效 / avcheck 0 偏移（+5ms）。
 - **3.7.0**：sfx-kit（CC0）采样音效库 + 语义选型 —— 新增 `scripts/sfxkit.py`、`assets/sfxkit/`（48/320 音 + index.json + LICENSE，sha256 核对）、`NOTICE-sfx-kit.md`、`references/12-sfx-kit.md`；`build_sfx_plan.py` 计划升 v3：读 `style.sfx.tier`/`kit_overrides`、读字幕判 `in_speech`，给每条事件写 `sid/sync_at/rate/t_play/trim_s/kit_gain/duck_db`，新增 `countup`/`number-land` kind（counter-roll 改 `data-countup-medium`→`data-number-land`）；`sfx_synth.py` 新增 kit 引擎（24bit WAV 读入、重采样+rate、裁头、校准增益、让位、`--engine auto|kit|synth`；synth 回落加 countup/number-land 合成臂；verify 支持 start 与 floor）；`make_audio.py` 音效窗口校验改用 `t_play`；`styles.json` 六套加 `tier`（medium/soft/hard/soft/hard/soft）、五套 `number=[countup,number-land]`、cream/bold `kit_overrides`（foley-paper-slide/foley-card-touch、celebration-popper）；`format.v5.json`→5.14；`export_project.py` 3.7.0 + 纳入 assets/sfxkit 与 NOTICE-sfx-kit；`check_skill` 新增 9 条。**验证**：4 套风格合成工程 `ok==events`；第 2 期副本 `studio audio --replace` → engine=kit 36/36、min_diff −0.1 dB、bus peak 0.14、混音 −16.5 LUFS/TP −1.6/差值中位 17.5；`--engine synth` 回落自检通过；`check_skill --integration` 93 项全过。
