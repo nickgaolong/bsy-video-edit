@@ -81,8 +81,9 @@ def validate(p,plan,caps):
     for k,x in tk['nodes'].items():
         a,b=interval(nodes[k],d)
         layout=x.get('layout','rows')
-        limits={'grid':(2,4),'rows':(2,5),'deck':(3,3),'poster':(2,3),'orbit':(3,5),'terminal':(2,3)}
+        limits={'grid':(2,4),'rows':(2,5),'deck':(3,3),'poster':(2,3),'orbit':(3,5),'terminal':(2,3),'ladder':(2,3)}
         require(layout in limits,'未知版式 '+layout)
+        if 'decor' in x: require(x['decor'] in ('grid','dots','lines','none','auto'),'未知底纹 '+str(x['decor']))
         lo,hi=limits[layout]
         require(lo<=len(x['items'])<=hi and b-a>=3,f'{k} 条数或可读时间不足')
         prev=a-.11

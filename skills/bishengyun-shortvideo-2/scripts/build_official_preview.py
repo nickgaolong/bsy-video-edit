@@ -107,11 +107,16 @@ HTML = r"""<!DOCTYPE html>
   .v-hero { left: 0; right: 0; top: 52px; display: flex; flex-direction: column; align-items: center; }
   .v-hero .hero-tag .tag { font-size: 17px; padding: 4px 14px; }
   .v-hero .hero-ribbon {
+    position: relative; overflow: hidden;
     margin-top: 12px; padding: 11px 42px; border-radius: 8px;
     background: linear-gradient(100deg, #1d63d0 0%, #2F7DF4 56%, #ff8a2b 112%);
     box-shadow: 0 16px 40px rgba(0,0,0,0.46), inset 0 1px 0 rgba(255,255,255,0.35);
     transform: skewX(-4deg);
   }
+  .v-hero .hero-sheen { position: absolute; top: -30%; bottom: -30%; left: 0; width: 76px; opacity: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.58), transparent); transform: skewX(-20deg); }
+  .v-hero .hero-spark { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; opacity: 0; pointer-events: none;
+    background: #ffd35c; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
   .v-hero .hero-title {
     display: block; transform: skewX(4deg);
     font-size: 46px; font-weight: 800; letter-spacing: .05em; line-height: 1.15; color: #fff;
@@ -160,6 +165,7 @@ HTML = r"""<!DOCTYPE html>
   }
   .v-versus .vs-panel.left { background: rgba(238,242,247,0.96); color: #475569; border: 2px solid rgba(255,255,255,0.55); }
   .v-versus .vs-panel.right { background: linear-gradient(140deg, #2F7DF4, #1d5fd0); color: #fff; border: 2px solid rgba(170,212,255,0.85); }
+  .v-versus .vs-ring { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 3px solid rgba(255,179,71,0.9); opacity: 0; pointer-events: none; z-index: 1; }
   .v-versus .vs-badge {
     position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
     border-radius: 50%; background: #fff; color: #1d63d0; border: 4px solid #ff8a2b;
@@ -181,8 +187,12 @@ HTML = r"""<!DOCTYPE html>
     background: rgba(8,12,18,0.74); border: 1px solid rgba(255,255,255,0.14);
     padding: 6px 14px; border-radius: 8px; white-space: nowrap;
   }
+  .v-number .num-glow { position: absolute; left: 6px; top: 40px; width: 260px; height: 120px; border-radius: 50%; opacity: 0; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,138,43,0.45), transparent 72%); }
+  .v-number.side-right .num-glow { left: auto; right: 6px; }
   .v-number .num-rule { position: absolute; left: 10px; right: 10px; bottom: -22px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #2F7DF4, #6ec1ff 60%, #ff8a2b); transform-origin: left center; }
   .v-number.side-right .num-rule { transform-origin: right center; }
+  .v-number .num-tick { position: absolute; bottom: -22px; left: 10px; width: 14px; height: 5px; border-radius: 3px; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.9); opacity: 0; }
 
   /* E. flow chips (connector-flow) */
   .v-flow { left: 34px; right: 34px; top: 50px; display: flex; flex-direction: column; align-items: center; }
@@ -198,7 +208,8 @@ HTML = r"""<!DOCTYPE html>
   .v-flow.causal .flow-chip { background: rgba(28,18,7,0.92); color: #ffe2bd; border: 1px solid rgba(255,170,80,0.5); }
   .v-flow.causal .flow-chip b { background: #ff8a2b; color: #1c1207; }
   .v-flow .flow-arrow { font-size: 28px; font-weight: 900; color: #ffb347; line-height: 1; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
-  .v-flow .flow-rule { margin-top: 18px; width: 100%; height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent, #6ec1ff 28%, #ff8a2b 72%, transparent); transform-origin: center; }
+  .v-flow .flow-rule { position: relative; margin-top: 18px; width: 100%; height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent, #6ec1ff 28%, #ff8a2b 72%, transparent); transform-origin: center; }
+  .v-flow .flow-run { position: absolute; left: 0; top: -4px; width: 12px; height: 12px; border-radius: 50%; opacity: 0; background: #ffb347; box-shadow: 0 0 14px rgba(255,179,71,0.95); }
 
   /* F. checklist rows (stagger-list) */
   .v-list { left: 34px; right: 34px; top: 40px; display: flex; flex-direction: column; }
@@ -339,6 +350,15 @@ HTML = r"""<!DOCTYPE html>
   .v-takeover .tk-bg { position: absolute; inset: 0; background: radial-gradient(720px 520px at 86% 4%, rgba(47,125,244,0.46), transparent 64%), radial-gradient(620px 520px at 6% 96%, rgba(255,138,43,0.20), transparent 62%), linear-gradient(168deg, #050912 0%, #0a1528 46%, #070c18 100%); }
   .v-takeover .tk-photo { position: absolute; inset: 0; background: linear-gradient(120deg,#357fd5 0%,transparent 64%) center / cover no-repeat; opacity: 0.14; }
   .v-takeover .tk-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(110,193,255,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(110,193,255,0.10) 1px, transparent 1px); background-size: 48px 48px; }
+  /* 3.8.0: 底纹轮换 —— 网格不再每张接管都铺；点阵 / 斜线 / 留空轮着来 */
+  .v-takeover .tk-dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(110,193,255,0.22) 1.7px, transparent 1.9px); background-size: 30px 30px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.35) 52%, transparent 86%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.35) 52%, transparent 86%); }
+  .v-takeover .tk-lines { position: absolute; inset: 0; background: repeating-linear-gradient(118deg, rgba(110,193,255,0.08) 0 1px, transparent 1px 28px); }
+  .v-takeover .tk-board.ladder { top: 316px; }
+  .v-takeover .tk-board.ladder .ld-item { position: absolute; left: 0; width: 566px; height: 152px; display: flex; align-items: center; gap: 18px; padding: 0 24px; overflow: hidden; background: rgba(10,20,38,0.80); border: 1.5px solid rgba(110,193,255,0.30); border-radius: 12px; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+  .v-takeover .tk-board.ladder .ld-no { flex: none; font-family: Consolas, monospace; font-size: 44px; font-weight: 900; color: #6ec1ff; text-shadow: 0 0 18px rgba(110,193,255,0.55); }
+  .v-takeover .tk-board.ladder .tk-label { font-size: 38px; font-weight: 900; color: #fff; white-space: nowrap; }
+  .v-takeover .tk-board.ladder .tk-ghost { margin-left: auto; font-family: Consolas, monospace; font-size: 22px; font-weight: 700; color: rgba(110,193,255,0.45); white-space: nowrap; }
   .v-takeover .tk-glow { position: absolute; border-radius: 50%; pointer-events: none; }
   .v-takeover .tk-gA { width: 560px; height: 560px; left: -160px; top: -190px; background: radial-gradient(circle, rgba(47,125,244,0.42) 0%, rgba(47,125,244,0.14) 44%, transparent 72%); }
   .v-takeover .tk-gB { width: 520px; height: 520px; right: -170px; bottom: -170px; background: radial-gradient(circle, rgba(255,138,43,0.30) 0%, rgba(255,138,43,0.10) 46%, transparent 72%); }
@@ -526,7 +546,7 @@ HTML = r"""<!DOCTYPE html>
   body.t-cream #punch .pn-sub { background: #1F2023; border-color: transparent; text-shadow: none; }
   /* takeover on cream: white cards, red indexes */
   body.t-cream .v-takeover .tk-bg { background: radial-gradient(900px 780px at 50% 22%, #F8F3EA 0%, #F4EEE4 58%, #EFE8DB 100%); }
-  body.t-cream .v-takeover .tk-photo, body.t-cream .v-takeover .tk-grid, body.t-cream .v-takeover .tk-glow,
+  body.t-cream .v-takeover .tk-photo, body.t-cream .v-takeover .tk-grid, body.t-cream .v-takeover .tk-dots, body.t-cream .v-takeover .tk-lines, body.t-cream .v-takeover .tk-glow,
   body.t-cream .v-takeover .tk-scan, body.t-cream .v-takeover .tk-backnum, body.t-cream .v-takeover .tk-code { display: none; }
   body.t-cream .v-takeover .tk-head { left: 44px; top: 58px; width: 620px; }
   body.t-cream .v-takeover .tk-kicker { color: #E5533A; letter-spacing: 0.12em; }
@@ -807,6 +827,7 @@ function scrambleTextAt(text, t, s, dur, seed){
 function isTakeover(n){ return !!(DATA.takeover && DATA.takeover.nodes && DATA.takeover.nodes[n.node_id]); }
 
 let numberSide = 0;
+let _tkIdx = -1;
 function buildNode(n){
   const v = variantOf(n);
   const el = document.createElement('div');
@@ -823,9 +844,17 @@ function buildNode(n){
     const ghost = esc(cfg.ghost || '?');
     const layout = cfg.layout || 'rows';
     const pad2 = k => String(k).padStart(2, '0');
-    const bg = '<div class="tk-bg"></div><div class="tk-photo"></div><div class="tk-grid"></div>'
+    // 3.8.0: 每张接管的底纹轮换（网格→点阵→留白→斜线），顶部扫描蓝条只给第一张接管；
+    // takeover.json 里可用 "decor": "grid|dots|lines|none" 或 "scan": true/false 单独指定。
+    _tkIdx++;
+    const tkSeq = DATA.takeover.decor_cycle || ['grid', 'dots', 'none', 'lines'];
+    const decor = (cfg.decor && cfg.decor !== 'auto') ? cfg.decor : tkSeq[_tkIdx % tkSeq.length];
+    const scanOn = (cfg.scan !== undefined) ? !!cfg.scan : (_tkIdx === 0);
+    const decoHtml = decor === 'grid' ? '<div class="tk-grid"></div>'
+      : (decor === 'dots' ? '<div class="tk-dots"></div>' : (decor === 'lines' ? '<div class="tk-lines"></div>' : ''));
+    const bg = '<div class="tk-bg"></div><div class="tk-photo"></div>' + decoHtml
       + '<div class="tk-glow tk-gA"></div><div class="tk-glow tk-gB"></div>'
-      + '<div class="tk-backnum">' + esc(cfg.back_num || '') + '</div><div class="tk-scan"></div>';
+      + '<div class="tk-backnum">' + esc(cfg.back_num || '') + '</div>' + (scanOn ? '<div class="tk-scan"></div>' : '');
     const head = '<div class="tk-head"><div class="tk-kicker"><i class="dot"></i>' + esc(cfg.kicker || '') + '</div>'
       + '<div class="tk-title">' + esc(cfg.title || '') + '</div>'
       + '<div class="tk-code">' + esc(cfg.code || '') + '</div></div>';
@@ -878,6 +907,13 @@ function buildNode(n){
             + '<span class="ps-ghost tk-ghost">' + ghost + '</span>'
             + '<span class="ps-underline"></span><span class="ps-sheen"></span></div>').join('')
         + '</div>';
+    } else if (layout === 'ladder'){
+      // 3.8.0 新布局：阶梯递进 —— 每条比上一条右移 46px、下沉 182px，序号大字 + 词条，逐级亮起
+      board = '<div class="tk-board ladder">'
+        + items.map((it, i) => '<div class="tk-item ld-item" data-i="' + i + '" style="left:' + (i * 46) + 'px;top:' + (i * 182) + 'px">'
+            + '<span class="ld-no">' + pad2(i + 1) + '</span><span class="tk-label">' + esc(it.label) + '</span>'
+            + '<span class="tk-ghost">' + ghost + '</span><div class="tk-bar"><i></i></div></div>').join('')
+        + '</div>';
     } else {
       board = '<div class="tk-board ' + (layout === 'grid' ? 'grid' : 'rows') + '">'
         + items.map((it, i) => '<div class="tk-item" data-i="' + i + '">'
@@ -896,7 +932,7 @@ function buildNode(n){
 
   if (v === 'hero'){
     el.innerHTML = '<div class="hero-tag">' + tagHtml(n) + '</div>'
-      + '<div class="hero-ribbon"><span class="hero-title">' + title + '</span></div>'
+      + '<div class="hero-ribbon"><span class="hero-title">' + title + '</span><div class="hero-sheen"></div><i class="hero-spark"></i></div>'
       + '<div class="hero-sub">' + body + '</div>';
     splitChars(el.querySelector('.hero-title'));
   } else if (v === 'warn'){
@@ -909,14 +945,14 @@ function buildNode(n){
     const parts = splitParts(rawBody);
     const left = parts[0] || rawBody, right = parts[1] || '';
     el.innerHTML = '<div class="vs-head">' + tagHtml(n) + '<span class="vs-title">' + title + '</span></div>'
-      + '<div class="vs-row"><div class="vs-panel left">' + esc(left) + '</div><span class="vs-badge">VS</span>'
+      + '<div class="vs-row"><div class="vs-panel left">' + esc(left) + '</div><i class="vs-ring"></i><span class="vs-badge">VS</span>'
       + '<div class="vs-panel right">' + esc(right) + '</div></div>';
   } else if (v === 'number'){
     const side = (numberSide++ % 2 === 0) ? 'side-left' : 'side-right';
     el.classList.add(side);
     el.innerHTML = '<div class="num-head">' + tagHtml(n) + '<span class="num-title">' + title + '</span></div>'
-      + '<div class="num-main"><span class="num-big" id="num-' + n.node_id + '">0</span><span class="num-unit">' + esc(n.preview_unit || '') + '</span></div>'
-      + '<div class="num-desc">' + body + '</div><div class="num-rule"></div>';
+      + '<div class="num-main"><span class="num-glow"></span><span class="num-big" id="num-' + n.node_id + '">0</span><span class="num-unit">' + esc(n.preview_unit || '') + '</span></div>'
+      + '<div class="num-desc">' + body + '</div><div class="num-rule"><i class="num-tick"></i></div>';
   } else if (v === 'flow'){
     let parts = splitParts(rawBody);
     if (parts.length === 1 && /→|->/.test(parts[0])) parts = parts[0].split(/→|->/).map(x => x.trim()).filter(Boolean);
@@ -924,7 +960,7 @@ function buildNode(n){
     const chips = parts.map((p, i) => (i ? '<span class="flow-arrow">›</span>' : '')
       + '<span class="flow-chip"><b>' + (i + 1) + '</b>' + esc(p) + '</span>').join('');
     el.innerHTML = '<div class="flow-head">' + tagHtml(n) + '<span class="flow-title">' + title + '</span></div>'
-      + '<div class="flow-track">' + chips + '</div><div class="flow-rule"></div>';
+      + '<div class="flow-track">' + chips + '</div><div class="flow-rule"><i class="flow-run"></i></div>';
   } else if (v === 'list'){
     const parts = splitParts(rawBody);
     if (parts.length >= 5) el.classList.add('dense');
@@ -1073,6 +1109,11 @@ function animateNode(n, el, idx){
     if (tchars.length) tl.fromTo(tchars, { autoAlpha: 0, yPercent: 80, rotateX: -50 }, { autoAlpha: 1, yPercent: 0, rotateX: 0, duration: 0.36, ease: 'back.out(1.7)', stagger: 0.045 }, s + 0.17);
     tl.fromTo(sub, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.32, ease: 'power2.out' }, s + 0.3);
     if (d > 1.5) tl.to(ribbon, { scale: 1.04, duration: 0.22, yoyo: true, repeat: 1, ease: 'sine.inOut' }, s + 0.8);
+    const sheen = el.querySelector('.hero-sheen'), spark = el.querySelector('.hero-spark');
+    if (sheen) tl.fromTo(sheen, { x: -90, autoAlpha: 0 }, { x: 520, autoAlpha: 1, duration: 0.62, ease: 'power1.inOut' }, s + 0.42)
+                    .to(sheen, { autoAlpha: 0, duration: 0.12 }, s + 1.04);
+    if (spark) tl.fromTo(spark, { autoAlpha: 0, scale: 0, rotate: 0 }, { autoAlpha: 1, scale: 1, rotate: 90, duration: 0.34, ease: 'back.out(2.2)' }, s + 0.5)
+                 .to(spark, { autoAlpha: 0, scale: 0.4, duration: 0.2 }, s + 1.15);
     tl.to([tag, sub], { autoAlpha: 0, y: -10, duration: 0.2, ease: 'power2.in' }, exitAt);
     tl.to(ribbon, { autoAlpha: 0, scale: 1.12, duration: 0.26, ease: 'power2.in' }, exitAt);
     tl.to(el, { autoAlpha: 0, duration: 0.16 }, exitAt + 0.12);
@@ -1100,6 +1141,9 @@ function animateNode(n, el, idx){
     tl.fromTo(badge, { autoAlpha: 0, scale: 0, rotate: -100 },
               { autoAlpha: 1, scale: 1, rotate: -8, duration: 0.36, ease: 'back.out(2)' }, s + 0.24);
     if (d > 1.4) tl.to(badge, { scale: 1.14, duration: 0.2, yoyo: true, repeat: 1, ease: 'sine.inOut' }, s + 0.78);
+    const ring = el.querySelector('.vs-ring');
+    if (ring) tl.fromTo(ring, { scale: 0.7, autoAlpha: 0.9 }, { scale: 2.6, autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, s + 0.3)
+                 .fromTo(ring, { scale: 0.7, autoAlpha: 0.7 }, { scale: 2.2, autoAlpha: 0, duration: 0.55, ease: 'power2.out' }, s + 1.0);
     tl.to(left, { autoAlpha: 0, x: -28, duration: 0.22, ease: 'power2.in' }, exitAt);
     tl.to(right, { autoAlpha: 0, x: 28, duration: 0.22, ease: 'power2.in' }, exitAt);
     tl.to(badge, { autoAlpha: 0, scale: 0.4, duration: 0.2, ease: 'power2.in' }, exitAt);
@@ -1122,6 +1166,12 @@ function animateNode(n, el, idx){
         .to(dots, { autoAlpha: 0, duration: 0.25 }, s + 0.95);
     }
     if (d > 1.8) tl.to(big, { scale: 1.06, duration: 0.22, yoyo: true, repeat: 1, ease: 'sine.inOut' }, s + 1.0);
+    const glow = el.querySelector('.num-glow'), tick = el.querySelector('.num-tick');
+    if (glow) tl.fromTo(glow, { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 0.9, scale: 1.08, duration: 0.5, ease: 'power2.out' }, s + 0.06)
+                 .to(glow, { autoAlpha: 0.45, scale: 1, duration: 0.7, yoyo: true, repeat: Math.max(1, Math.floor((d - 0.6) / 0.7)), ease: 'sine.inOut' }, s + 0.56);
+    if (tick) tl.fromTo(tick, { autoAlpha: 0, x: 0 }, { autoAlpha: 1, duration: 0.12 }, s + 0.1)
+                 .to(tick, { x: 600, duration: 0.7, ease: 'power2.out' }, s + 0.16)
+                 .to(tick, { autoAlpha: 0, duration: 0.18 }, s + 0.86);
     tl.to([head, desc], { autoAlpha: 0, y: -10, duration: 0.2, ease: 'power2.in' }, exitAt);
     tl.to(big, { autoAlpha: 0, y: -14, scale: 0.92, duration: 0.24, ease: 'power2.in' }, exitAt);
     tl.to([unit, rule], { autoAlpha: 0, duration: 0.2 }, exitAt + 0.04);
@@ -1143,6 +1193,10 @@ function animateNode(n, el, idx){
                       borderColor: '#ff8a2b', scale: 1.08, duration: 0.16, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at);
       }
     });
+    const run = el.querySelector('.flow-run');
+    if (run) tl.fromTo(run, { x: 0, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, s + 0.5)
+                 .to(run, { x: 600, duration: 0.8, ease: 'power1.inOut' }, s + 0.55)
+                 .to(run, { autoAlpha: 0, duration: 0.2 }, s + 1.3);
     tl.to([head, rule], { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, exitAt);
     tl.to(chips, { autoAlpha: 0, y: -12, duration: 0.2, ease: 'power2.in', stagger: 0.04 }, exitAt);
     tl.to(arrows, { autoAlpha: 0, duration: 0.16 }, exitAt);

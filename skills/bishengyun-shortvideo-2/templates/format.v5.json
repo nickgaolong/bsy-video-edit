@@ -1,5 +1,5 @@
 {
-  "version": "5.15",
+  "version": "5.16",
   "canvas": {
     "w": 720,
     "h": 1272,
@@ -208,7 +208,8 @@
       "deck": "3 items, 628x300 3D card stack (rotateY 74->0) + status chips (grid, two-state same cell)",
       "orbit": "3-5 items, 260x62 pills on ellipse rx196/ry226 around 152px hub + dashed rings + links",
       "terminal": "2-3 items, terminal window typewriter lines + amber check marks + cursor blink",
-      "poster": "2-3 items, 140px lines, outline text (-webkit-text-stroke) -> solid fill clip reveal + amber underline; fs=min(112,floor(540/maxLen))"
+      "poster": "2-3 items, 140px lines, outline text (-webkit-text-stroke) -> solid fill clip reveal + amber underline; fs=min(112,floor(540/maxLen))",
+      "ladder": "2-3 items, diagonal stair: each card shifts right 46px and down 182px, big index 01/02/03 + label, same reveal timing as rows"
     },
     "reveal_source": "edit/word-timeline.json first-char startMs/1000 of the item label (never guess)",
     "title_rule": "takeover title must not repeat any item label (dup on screen, worst in poster)",
@@ -220,7 +221,8 @@
       "footer_lead_s": 0.4,
       "exit_lead_s": 0.58
     },
-    "fx_opacity_during": 0
+    "fx_opacity_during": 0,
+    "decor": "3.8.0: takeover backgrounds rotate per takeover (grid -> dots -> none -> lines, override with takeover.json node \"decor\": grid|dots|lines|none, or top-level \"decor_cycle\" list). The animated top scan line (tk-scan) is ONLY on the first takeover by default (node \"scan\": true/false to override) - no longer on every card."
   },
   "fx_gating": {
     "fx_node_ratio": 0.33,
@@ -298,7 +300,7 @@
       "use": "doc-mark / key-card / paper-strip / b-roll sheen techniques re-implemented in HTML/CSS/GSAP (see NOTICE-opus-motion.md)"
     }
   ],
-  "skill_version": "3.7.1",
+  "skill_version": "3.8.0",
   "broll": {
     "min_items": 0,
     "default_seconds": 2.4,
@@ -315,7 +317,8 @@
     "批准版本与渲染版本一致、工程复核",
     "sfx_bus_report ok==events 且 sfx_verify 全部有信号",
     "check_episode_diff: ≥5/10 内容指纹不同且风格不同于上期",
-    "content_brief 五问齐全（studio render 硬门）"
+    "content_brief 五问齐全（studio render 硬门）",
+    "口播审计 qa/asr_audit.json PASS（能量人声 vs 字幕：漏识别语音/重复字幕为 error，studio render 默认拦截，--allow-audit-issues 放行）"
   ],
   "style": {
     "file": "preview/style.json",
@@ -415,7 +418,8 @@
     "5.12": "3.5.1: dark-theme guard — core.validate warns when cream-only recipes (section-head/check-chips/stamp-slam/doc-mark/key-card/paper-strip) are used on non-cream packs (they intrude the footage_match face crop 60..660 x 300..750; ep2 v1 failed at 81.2%, v2 with top-band recipes 99.6%); check_episode_diff fix: directory-sourced prev episode now merges top-level fp (was always 基线不足)",
     "5.13": "3.6.0: koubou-video-edit (MIT) lessons — gaps.py semantic gaps; tighten --protect; studio init --gap-policy natural|tight|off; subs_align.py; caption hot_words; make_audio voice-master + -16 LUFS target + balance gate; avcheck.py A/V sync; references/11-koubou-lessons.md; NOTICE-koubou.md",
     "5.14": "3.7.0: sfx-kit (CC0, wyzowl) integration — sample engine + semantic kind map + sync placement + speech ducking + tier per style + countup/number-land kinds; references/12-sfx-kit.md; NOTICE-sfx-kit.md",
-    "5.15": "3.7.1 (found on ep3 sharp_contrast, 2026-12-31): (1) make_audio loudness normalisation now iterates gain -> encode -> re-measure (<=4 passes, stop at |residual|<=0.4 LU) instead of clamping linear gain at -1.4 dBTP once: hard-tier styles (sharp_contrast / bold_poster: 52 sfx events, bus peak 0.58) sat on the premix limiter and got stuck at -21.2 LUFS; ep3 now lands at -16.1 LUFS / TP -1.4 dBFS. (2) splitCaptionText PROTECT list + NUM class extended (解决 像样 文字 排版 转曲 分层 图片 生成 创意 落地 乱码 效果图 识别 版的问题; 到 至 count as numeric) so 15-char auto-wrap stops splitting 解决/像样/文字/80%到90% mid-word."
+    "5.15": "3.7.1 (found on ep3 sharp_contrast, 2026-12-31): (1) make_audio loudness normalisation now iterates gain -> encode -> re-measure (<=4 passes, stop at |residual|<=0.4 LU) instead of clamping linear gain at -1.4 dBTP once: hard-tier styles (sharp_contrast / bold_poster: 52 sfx events, bus peak 0.58) sat on the premix limiter and got stuck at -21.2 LUFS; ep3 now lands at -16.1 LUFS / TP -1.4 dBFS. (2) splitCaptionText PROTECT list + NUM class extended (解决 像样 文字 排版 转曲 分层 图片 生成 创意 落地 乱码 效果图 识别 版的问题; 到 至 count as numeric) so 15-char auto-wrap stops splitting 解决/像样/文字/80%到90% mid-word.",
+    "5.16": "3.8.0 (found on ep3 sharp_contrast, 2026-12-31): (1) asr_audit.py + render gate - ep3 kept a false-start sentence as \"silence\" and the ASR never heard it, so the film repeated its first line; audit compares energy speech spans with captions (unrecognized_speech, duplicate_caption = error; silent_caption, caption_not_heard, asr_loop = warn) and gaps.py marks gaps with >=0.40s continuous energy as speech_like/unrecognized_speech. (2) transcribe.py: auto model pick, hotwords-only glossary (script text in initial_prompt makes small loop), anti-loop decode + dedupe_loops, energy-based rescue pass for unheard >=0.4s spans, asr_report.json. (3) preview: takeover decor rotation (grid/dots/none/lines), tk-scan only on first takeover, new ladder layout, richer hero/number/flow/versus layers."
   },
   "brand_identity": {
     "speaker": "高龙",
@@ -480,5 +484,27 @@
     "gate_note": "cream-only recipes (section-head / check-chips / stamp-slam / doc-mark / key-card / paper-strip) stay inside the face-compare crop only under theme=cream; on dark themes footage_match crop 600x450+60+300 rejects them (observed 81.2% on ep2 v1) -> core.validate warns"
   },
   "koubou_lessons": "3.6.0 (MIT, lishanglong90/koubou-video-edit): gaps.py = word-axis semantic gaps + in-gap noise seconds (qa/gaps.json); tighten --protect / studio --gap-policy natural (only pauses >=1.0s cut to 0.42s); subs_align.py = lines.txt difflib char-align to word axis + readability notes (<=15 chars/line, <=9 chars/s); punch.json hot_words = caption hot-word highlight (one per line, emphasis wins); make_audio: voice-master soft chain (HP 70 + EQ 220/380/3000/8500 + 2-stage comp + deesser) + target -16 LUFS (linear gain, limiter 0.83 with AAC headroom) + voice-vs-bed margin report (gate median >=12 dB); avcheck.py = decode errors, true peak, cross-correlation A/V sync (±1 frame), black/freeze info-only. NOT ported: page-screenshot cards / video zoom (would break footage_match crop y300-750), sample-based music, ISNet cover matting, landscape layout",
-  "sfx_kit": "3.7.0: assets/sfxkit (48 of 320 CC0 sounds, sha256-verified) + scripts/sfxkit.py. Placement start = moment - sync.at; tier per style (tech medium / warm soft / sharp hard / clean soft / bold hard / cream soft); kind -> tier id table; duck under speech by under_voiceover_db capped -4 dB (kit_duck_db keeps raw); countup rate = span/0.9s (1.35) fits the 0.9s counter; levels calibrated to the old synth loudest-150ms (OLD_L150/SID_L150, slope soft -1.5 / hard +1.5 dB); cream overrides whoosh->foley-paper-slide & pop->foley-card-touch; bold success->celebration-popper; new kinds countup & number-land (plan schema bishengyun-sfx-plan-v3, events carry sid/sync_at/rate/t_play/trim_s/kit_gain/duck_db/in_speech); sfx_synth --engine auto|kit|synth (synth fallback unchanged); make_audio cue window reads t_play"
+  "sfx_kit": "3.7.0: assets/sfxkit (48 of 320 CC0 sounds, sha256-verified) + scripts/sfxkit.py. Placement start = moment - sync.at; tier per style (tech medium / warm soft / sharp hard / clean soft / bold hard / cream soft); kind -> tier id table; duck under speech by under_voiceover_db capped -4 dB (kit_duck_db keeps raw); countup rate = span/0.9s (1.35) fits the 0.9s counter; levels calibrated to the old synth loudest-150ms (OLD_L150/SID_L150, slope soft -1.5 / hard +1.5 dB); cream overrides whoosh->foley-paper-slide & pop->foley-card-touch; bold success->celebration-popper; new kinds countup & number-land (plan schema bishengyun-sfx-plan-v3, events carry sid/sync_at/rate/t_play/trim_s/kit_gain/duck_db/in_speech); sfx_synth --engine auto|kit|synth (synth fallback unchanged); make_audio cue window reads t_play",
+  "asr_audit": {
+    "script": "scripts/asr_audit.py",
+    "report": "qa/asr_audit.json",
+    "schema": "bishengyun-asr-audit-v1",
+    "gate": "studio render 默认要求 PASS；--allow-audit-issues 放行；studio audit 单跑",
+    "errors": [
+      "unrecognized_speech（能量连续人声 ≥0.40s 且无字幕覆盖）",
+      "duplicate_caption（相邻 3 条内相似度 ≥0.82 或包含）"
+    ],
+    "warnings": [
+      "silent_caption（字幕时段有声占比 <20%）",
+      "caption_not_heard（仅真词轴，相似度 <0.55）",
+      "asr_loop（词轴连续复读）",
+      "lines_missing（lines.txt 行不在字幕里）"
+    ],
+    "transcribe": {
+      "model": "auto（BSY_ASR_MODELS / D:/BSY-Video/05_运行时/models 里最大多语种 faster-whisper，跳过 turbo 英文单语变体）",
+      "glossary": "hotwords ≤160 字，不写进 initial_prompt（实测会复读漏句）",
+      "rescue": "能量人声未被词轴覆盖 ≥0.40s → 切片再解码（≤6 段），带前文 prompt",
+      "dedupe": "连续重复 n-gram（n≥2；单词连续 ≥3 次）只留第一遍"
+    }
+  }
 }

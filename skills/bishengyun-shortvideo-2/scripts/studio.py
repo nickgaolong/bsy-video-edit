@@ -60,9 +60,24 @@ def audio(p,a):
     subprocess.run(args,check=True)
     print('audio      : style=%s events=%s bgm=%s gain=%s'%(plan.get('style_id'),plan.get('count'),bgm.name if bgm else 'none',gain))
 
+def audit_gate(p,a=None,raise_on_fail=True):
+    """3.8.0: 口播审计（能量人声 vs 字幕）—— 漏识别/重复句/错位在这里拦。"""
+    from asr_audit import audit as audit_run, summary as audit_summary
+    rec=audit_run(p/'edit/rough_cut_v3.mp4', p/'edit/script-aligned.srt', p/'edit/word-timeline.json',
+                  p/'edit/lines.txt', json_out=p/'qa/asr_audit.json')
+    print('audit      : '+audit_summary(rec))
+    for x in rec['issues']:
+        print('  [%s] %-19s %6.2f–%6.2fs  %s'%(x['severity'],x['type'],x.get('start',0.0),x.get('end',0.0),x.get('detail','')))
+    if rec['status']!='PASS' and raise_on_fail and not getattr(a,'allow_audit_issues',False):
+        bad=[x for x in rec['issues'] if x['severity']=='error']
+        require(False,'口播审计未通过（'+'；'.join('%s %.2f–%.2fs'%(x['type'],x.get('start',0.0),x.get('end',0.0)) for x in bad[:4])
+                +'）。先改字幕/粗剪（漏听可重跑 transcribe，重复句剪掉），确认无误再加 --allow-audit-issues')
+    return rec
+
 def render(p,a):
     brief_gate(p)
     snap=snapshot(p)
+    audit_gate(p,a)
     if (p/'preview/takeover.json').exists() and read(p/'preview/takeover.json')['nodes']:
         import cv2
         require(Path(cv2.data.haarcascades+'haarcascade_frontalface_default.xml').is_file(),'请安装 OpenCV 4.x 的正脸模型')
@@ -95,7 +110,7 @@ def listen(p,port):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('action',choices=['init','plan','build','preview','audio','render','export','gaps','avcheck'])
+    ap.add_argument('action',choices=['init','plan','build','preview','audio','render','export','gaps','avcheck','audit','transcribe'])
     ap.add_argument('--project',type=Path,default=Path('.'))
     ap.add_argument('--source',type=Path)
     ap.add_argument('--srt',type=Path)
@@ -118,6 +133,9 @@ def main():
     ap.add_argument('--voice-master',choices=['soft','off'],default='soft',help='audio：人声母带链（soft=EQ+两级压缩+去齿音，默认；off=原声）')
     ap.add_argument('--target-lufs',type=float,default=-16.0,help='audio：成片混音响度目标（默认 -16；0=不做线性归一）')
     ap.add_argument('--workers',default=4,type=int)
+    ap.add_argument('--allow-audit-issues',action='store_true',help='render：口播审计有 error 也放行（默认拦截：漏识别语音/重复字幕）')
+    ap.add_argument('--asr-model',default='auto',help='transcribe：faster-whisper 模型目录（默认 auto 自动挑本机最大的多语种模型）')
+    ap.add_argument('--glossary',default=None,help='transcribe：术语/台词文件（默认取工程 edit/lines.txt）')
     ap.add_argument('--port',default=0,type=int)
     ap.add_argument('--name',default='毕昇云_v31')
     ap.add_argument('--zip',type=Path)
@@ -198,9 +216,20 @@ def main():
             _wt=p/'edit/word-timeline.json'
             grec=gaps_run(dest,_wt if _wt.is_file() else None,1.0,p/'qa/gaps.json',quiet=True)
             _long=max([g['dur'] for g in grec['gaps']],default=0.0)
-            print(f"gaps       : ≥1s 空档 {grec['count']} 处（最长 {_long:.2f}s；口径 {grec['method']}，明细 qa/gaps.json）")
+            print(f"gaps       : ≥1s 空档 {grec['count']} 处（最长 {_long:.2f}s；口径 {grec['method']}，明细 qa/gaps.json）"
+                  + (f"；其中 {grec['speech_like_count']} 处空档里有人声，疑似漏识别/没剪掉的重复句" if grec.get('speech_like_count') else ""))
         except Exception as exc:
             print(f"[warn] 空档报告跳过：{exc}")
+        try:
+            from asr_audit import audit as audit_run, summary as audit_summary
+            _wt=p/'edit/word-timeline.json'
+            _rec=audit_run(dest,p/'edit/script-aligned.srt',_wt if _wt.is_file() else None,
+                           p/'edit/lines.txt',json_out=p/'qa/asr_audit.json')
+            print('audit      : '+audit_summary(_rec))
+            for x in _rec['issues'][:6]:
+                print(f"  [{x['severity']}] {x['type']:<19} {x.get('start',0.0):6.2f}–{x.get('end',0.0):6.2f}s  {x.get('detail','')}")
+        except Exception as exc:
+            print(f"[warn] 口播审计跳过：{exc}")
     if a.action in ('init','plan'):
         from planner import plan
         rec=plan(p,style_id=a.style,history=a.history)
@@ -230,6 +259,14 @@ def main():
         from gaps import run as gaps_run
         _wt=p/'edit/word-timeline.json'
         gaps_run(p/'edit/rough_cut_v3.mp4',_wt if _wt.is_file() else None,1.0,p/'qa/gaps.json')
+    if a.action=='audit':
+        rec=audit_gate(p,a,raise_on_fail=False)
+        if rec['status']!='PASS': sys.exit(2)
+    if a.action=='transcribe':
+        require(a.source and a.source.is_file(),'transcribe 需要 --source 原片')
+        cmd=[sys.executable,str(ROOT/'scripts/transcribe.py'),str(p),str(a.source),'--model',a.asr_model]
+        if a.glossary: cmd+=['--glossary',a.glossary]
+        subprocess.run(cmd,check=True)
     if a.action=='avcheck':
         ver=safe_name(a.name)
         final=p/'final'/(ver+'.mp4')

@@ -151,18 +151,25 @@ def find_gaps(media: Path, words: list[tuple[float, float, str]] | None = None, 
             cand.append((0.0, dur))
     for a, b in cand:
         noise, burst = _noise_inside(env, thr, a, b)
+        # 3.8.0: 空档里能量占比高且够长 → 不是杂声，是「没被识别的人话」（第 3 期片头口误重复就是这么漏掉的）
+        speech_like = bool(noise >= 0.40 and noise >= 0.30 * (b - a))
         gaps.append({"start": round(a, 2), "end": round(b, 2), "dur": round(b - a, 2),
-                     "noise_s": noise, "max_burst_s": burst})
-    return {"version": "bishengyun-gaps-v1", "min_gap_s": min_gap, "duration_s": round(dur, 2),
+                     "noise_s": noise, "max_burst_s": burst,
+                     "speech_like": speech_like,
+                     "verdict": "unrecognized_speech" if speech_like else ("noise" if noise >= 0.05 else "silent")})
+    return {"version": "bishengyun-gaps-v2", "min_gap_s": min_gap, "duration_s": round(dur, 2),
             "method": "words+energy" if words else "energy-only",
             "threshold_dbfs": round(thr, 1), "count": len(gaps), "gaps": gaps,
+            "speech_like_count": sum(1 for g in gaps if g["speech_like"]),
             "total_gap_s": round(sum(g["dur"] for g in gaps), 2),
             "total_noise_s": round(sum(g["noise_s"] for g in gaps), 2)}
 
 
 def describe(gap: dict) -> str:
     text = f"{clock(gap['start'])} 到 {clock(gap['end'])}  没说话 {gap['dur']:.2f} 秒"
-    if gap.get("noise_s", 0) >= 0.05:
+    if gap.get("speech_like"):
+        text += f"，但里面有 {gap['noise_s']:.2f} 秒连续人声 —— 疑似没识别/没剪掉的人话，去听一遍"
+    elif gap.get("noise_s", 0) >= 0.05:
         text += f"，中间夹着 {gap['noise_s']:.2f} 秒杂声（最长一段 {gap['max_burst_s']:.2f} 秒）"
     return text
 
@@ -206,7 +213,7 @@ def main():
         sys.exit("找不到音频/视频文件")
     rec = run(media, words, a.min, out, quiet=a.quiet)
     if not a.quiet:
-        print(f"GAPS_OK count={rec['count']} total_gap={rec['total_gap_s']}s total_noise={rec['total_noise_s']}s"
+        print(f"GAPS_OK count={rec['count']} speech_like={rec.get('speech_like_count', 0)} total_gap={rec['total_gap_s']}s total_noise={rec['total_noise_s']}s"
               + (f" -> {out}" if out else ""))
 
 

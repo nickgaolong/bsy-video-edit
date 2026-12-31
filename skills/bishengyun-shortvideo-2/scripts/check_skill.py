@@ -11,9 +11,9 @@ def main():
         require(test,msg)
         tests.append(msg)
     files=['SKILL.md','运行.bat','requirements.txt','NOTICE-hyperframes.md','NOTICE-opus-motion.md','runtime/gsap.min.js','templates/brand.json','templates/format.v5.json','templates/takeover.template.json','templates/styles.json','templates/content_brief.template.json','references/07-style-variation.md','references/08-source-guard-beauty.md','references/09-cream-editorial.md','references/10-opus-motions.md','models/mobilenetv2-12.onnx','models/synset.txt']
-    files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit'.split()]
+    files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit asr_audit'.split()]
     check(all((ROOT/f).is_file() for f in files),'文件清单')
-    check('3.7.1' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.7.1','版本一致')
+    check('3.8.0' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.8.0','版本一致')
     for f in ROOT.glob('templates/*.json'):read(f)
     check(read(ROOT/'templates/brand.json')['badge_num']=='320+','品牌资料与模板')
     scripts=ROOT/'scripts'
@@ -240,7 +240,7 @@ def main():
               "奶油包：圆角 PIP 底距 208（让位双行字幕）+ 新配方音效")
         _fmt5 = read(ROOT / "templates/format.v5.json")
         _lr = {x["id"]: x for x in _fmt5.get("layout_recipes", [])}
-        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14", "5.15")
+        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14", "5.15", "5.16")
               and any("opus-motion-library" in x.get("repo", "") for x in _fmt5.get("motion_sources", [])),
               "format 契约：3 个新配方 + opus 来源 + 5.11/5.12")
         _rp2 = (ROOT / "scripts/render_parallel.py").read_text(encoding="utf-8")
@@ -251,7 +251,7 @@ def main():
         check("深色风格使用奶油向配方" in _core and "'doc-mark','key-card','paper-strip'" in _core, "深色风格误用奶油向配方时 core.validate 给出 footage_match 风险警告")
         _diff = (ROOT / "scripts/check_episode_diff.py").read_text(encoding="utf-8")
         check('feat.setdefault("fp"' in _diff, "check_episode_diff：从目录读上期 episode_diff.json 时合并顶层 fp（不再永远基线不足）")
-        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14", "5.15") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
+        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14", "5.15", "5.16") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
 
         # ---- 3.2.0: ip_guard / tighten / beauty ----
         import numpy as _np
@@ -406,6 +406,39 @@ def main():
               "make_audio：响度归一改限幅后迭代收敛（硬档音效峰值高时不再被一次性钳死在 -21 LUFS）")
         check(all(w in _bp2 for w in ("'解决','像样','文字'", "'版的问题'", "两点到至]")) and "const NUM = /[0-9" in _bp2,
               "字幕折行：PROTECT 补 解决/像样/文字 等词、到/至 计入数字保护（不再把 80%到90% 或 文字 劈开）")
+
+        # ---- 3.8.0: asr_audit (speech vs captions) + transcribe v2 + takeover decor rotation ----
+        from asr_audit import audit as _audit, duplicate_captions as _dups, uncovered as _unc
+        _g3 = p / "audit_src"
+        _g3.mkdir(parents=True, exist_ok=True)
+        # 前 0.4–1.8s 有一句「人声」(300Hz 正弦) 但字幕从 2.0s 才开始 → 必须报 unrecognized_speech
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=160x284:r=30:d=4.0",
+                        "-f", "lavfi", "-i", "sine=frequency=300:duration=4.0",
+                        "-af", "volume=volume='if(between(t,0.4,1.8),0.6,if(between(t,2.1,3.4),0.6,0))':eval=frame",
+                        "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", "-shortest", str(_g3 / "a.mp4")], check=True)
+        (_g3 / "a.srt").write_text(chr(10).join(["1", "00:00:02,000 --> 00:00:03,500", "后句", ""]), encoding="utf-8")
+        _ar = _audit(_g3 / "a.mp4", _g3 / "a.srt", None, None, json_out=_g3 / "audit.json")
+        check(_ar["status"] == "FAIL" and _ar["unrecognized_speech"] and _ar["unrecognized_speech"][0]["start"] < 1.0
+              and _ar["unrecognized_speech"][0]["dur"] >= 0.6,
+              "asr_audit：有连续人声但没字幕覆盖 → unrecognized_speech（第 3 期第一句重复就是这么漏的）")
+        (_g3 / "b.srt").write_text(chr(10).join(["1", "00:00:00,200 --> 00:00:01,100", "为什么同样是AI设计做出来的图", "",
+                                                "2", "00:00:02,000 --> 00:00:03,500", "为什么同样是AI设计做出来的图", ""]), encoding="utf-8")
+        _dups2 = _dups([{"start": 0.2, "end": 1.1, "text": "为什么同样是AI设计做出来的图"}, {"start": 2.0, "end": 3.5, "text": "为什么同样是AI设计做出来的图"}])
+        check(bool(_dups2) and _dups2[0]["similarity"] >= 0.99, "asr_audit：相邻字幕重复 → duplicate_caption")
+        _bp3 = (ROOT / "scripts/build_official_preview.py").read_text(encoding="utf-8")
+        check("tk-dots" in _bp3 and "tk-lines" in _bp3 and "decor_cycle" in _bp3 and "_tkIdx === 0" in _bp3 and "layout === 'ladder'" in _bp3,
+              "接管底纹轮换（网格/点阵/斜线/留白）+ 顶部扫描线只给第一张 + ladder 新布局")
+        check("hero-sheen" in _bp3 and "vs-ring" in _bp3 and "num-glow" in _bp3 and "flow-run" in _bp3, "动效加层：hero 光带/星芒、versus 冲击波、number 暖光+跑点、flow 光点")
+        _tr = (ROOT / "scripts/transcribe.py").read_text(encoding="utf-8")
+        check("resolve_model" in _tr and "hotwords" in _tr and "dedupe_loops" in _tr and "def uncovered" in _tr and "still_unheard" in _tr and "condition_on_previous_text=False" in _tr,
+              "transcribe v2：模型 auto / hotwords 术语 / 去复读 / 能量漏听 rescue")
+        _core2 = (ROOT / "scripts/core.py").read_text(encoding="utf-8")
+        check("'ladder':(2,3)" in _core2 and "未知底纹" in _core2, "core.validate：ladder 版式 + decor 白名单")
+        _st3 = (ROOT / "scripts/studio.py").read_text(encoding="utf-8")
+        check("audit_gate" in _st3 and "allow-audit-issues" in _st3 and "'audit'" in _st3 and "'transcribe'" in _st3 and "asr_audit.json" in _st3,
+              "studio：render 前口播审计硬门 + audit/transcribe 动作")
+        _fmt6 = read(ROOT / "templates/format.v5.json")
+        check(_fmt6["version"] == "5.16" and "ladder" in _fmt6["takeover"]["layouts"] and "asr_audit" in _fmt6, "format 契约 5.16：ladder / decor / asr_audit")
 
         if a.integration:
             src=p/'src.mp4'

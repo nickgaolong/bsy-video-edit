@@ -21,7 +21,7 @@ def verify(p, final):
     tk, br, pu = cfg(p)
     require(set(tk['nodes']) == {w['node_id'] for w in rep.get('takeover_pip', []) if w.get('ok')}, '接管检查不完整')
     require(len(br['items']) == len(rep.get('broll_windows', [])), '素材窗口未检查')
-    return dict(version='3.7.1', file=final.name, style_id=read(p / 'preview/style.json', {}).get('style_id', ''),
+    return dict(version='3.8.0', file=final.name, style_id=read(p / 'preview/style.json', {}).get('style_id', ''),
                 frames=n, duration_s=float(streams['video']['duration']),
                 audio_packets=packets, final_sha256=sha(final), master_sha256=review['master'],
                 footage_match_rate=rep['footage_match']['match_rate'], takeover=rep.get('takeover_pip', []),
@@ -48,7 +48,7 @@ def export(p, final, out, name=None):
                   'edit/script-aligned.srt', 'edit/word-timeline.json', 'edit/rough_cut_v3_edl.json',
                   'edit/rough-cut-edl.json', 'preview/index.html', 'preview/build.json', 'preview/takeover.json',
                   'preview/broll.json', 'preview/punch.json', 'preview/sfx.json', 'preview/style.json',
-                  'preview/content_brief.json', 'edit/prep.json', 'qa/ip_guard.json', 'qa/episode_diff.json', 'qa/episode_history.json', 'qa/review.json',
+                  'preview/content_brief.json', 'edit/prep.json', 'qa/ip_guard.json', 'qa/episode_diff.json', 'qa/episode_history.json', 'qa/review.json', 'qa/asr_audit.json', 'qa/gaps.json', 'edit/asr_report.json',
                   'assets/CREDITS.md']:
             if (p / f).is_file():
                 add(p / f, eng / f)
