@@ -103,6 +103,62 @@ def render(p,a):
     require(snapshot(p)==snap,'渲染中工程已改变')
     save(p/'final'/(ver+'_seg')/'approved.json',snap)
 
+
+def cut_noise(p, a):
+    """3.8.1: 剪除复核确认的咳嗽/清嗓/口误区间（母版秒），重排字幕与词轴。"""
+    from tighten import tighten, parse_protect, remap_time
+    import json as _json
+    master=p/'edit/rough_cut_v3.mp4'
+    drop=parse_protect(a.ranges)
+    require(drop,'请用 --ranges "15.42-15.59,..." 给出要剪掉的区间（母版秒）')
+    srt=p/'edit/script-aligned.srt'; tsrt=p/'edit/_cut_noise.srt'; tmp=p/'edit/_cut_noise.mp4'
+    for f in (tsrt,tmp):
+        if f.exists(): f.unlink()
+    rec=tighten(master,tmp,srt=srt,srt_out=tsrt,max_pause=0.0,keep=0.0,drop=drop)
+    if not rec['removed']:
+        print('cut-noise  : 没有可剪区间（超出时长？）'); return
+    shutil.move(str(tmp),str(master)); shutil.move(str(tsrt),str(srt))
+    wt=p/'edit/word-timeline.json'
+    nwords=None
+    if wt.is_file():
+        wd=_json.loads(wt.read_text(encoding='utf-8'))
+        rows=wd['words'] if isinstance(wd,dict) else wd
+        out=[]
+        for w in rows:
+            x,y=round(1000*remap_time(w['startMs']/1000,rec['kept'])),round(1000*remap_time(w['endMs']/1000,rec['kept']))
+            if y>x: out.append(dict(w,startMs=x,endMs=y))
+        wt.write_text(_json.dumps({'words':out},ensure_ascii=False,indent=2),encoding='utf-8'); nwords=len(out)
+    prep=read(p/'edit/prep.json',{})
+    cuts=prep.setdefault('noise_cuts',[])
+    cuts.extend([[round(float(a),3),round(float(b),3)] for a,b in drop])
+    prep['noise_cut_at']=time.strftime('%Y-%m-%d %H:%M:%S'); save(p/'edit/prep.json',prep)
+    save(p/'qa/noise_cuts.json',dict(version='bishengyun-noise-cuts-v1',ranges=cuts,
+         before_s=rec['before_s'],after_s=rec['after_s'],removed=rec['removed'],words=nwords))
+    print(f"cut-noise  : {rec['before_s']:.2f}s → {rec['after_s']:.2f}s（剪掉 {rec['saved_s']:.2f}s，{len(drop)} 处）"
+          + (f"，词轴重排 {nwords} 字" if nwords else ""))
+    print('下一步     : studio.py build → audio --replace → render --reviewed（预览与已核对快照已失效）')
+
+def noise_gate(p, media=None, sheet=True, quiet=False):
+    """3.8.1: 咳嗽/清嗓候选清单（声学口径，含复核联系表）。只报告不剪 —— 声学候选里混着 x/sh/j 声母，
+    必须看 qa/noise_sheet.jpg 连续帧（手捂嘴/闭眼/低头）复核，确认后用 studio cut-noise --ranges 剪。"""
+    from noise_events import detect, describe, make_sheet
+    import transcribe as t
+    media=media or (p/'edit/rough_cut_v3.mp4')
+    x=t.audio(media)
+    rec=detect(x)
+    rec['version']='bishengyun-noise-events-v1'; rec['media']=str(media)
+    save(p/'qa/noise_events.json',rec)
+    ev=sorted(rec['events'],key=lambda e:e['start'])
+    if not quiet:
+        print(f"noise      : 咳嗽/清嗓候选 {len(ev)} 处（声学口径，需复核）")
+        for e in ev[:8]:
+            print('  '+describe(e))
+        if len(ev)>8: print(f'  …其余 {len(ev)-8} 处见 qa/noise_events.json')
+    if sheet and ev:
+        sp=make_sheet(media,ev,p/'qa/noise_sheet.jpg')
+        if sp and not quiet: print('             复核联系表 qa/noise_sheet.jpg（每处前/中/后 3 帧；手捂嘴=咳嗽）')
+    return rec
+
 def listen(p,port):
     Handler.root=str(p)
     Handler.quiet=True
@@ -110,7 +166,7 @@ def listen(p,port):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('action',choices=['init','plan','build','preview','audio','render','export','gaps','avcheck','audit','transcribe'])
+    ap.add_argument('action',choices=['init','plan','build','preview','audio','render','export','gaps','avcheck','audit','transcribe','cut-noise','noise'])
     ap.add_argument('--project',type=Path,default=Path('.'))
     ap.add_argument('--source',type=Path)
     ap.add_argument('--srt',type=Path)
@@ -134,6 +190,7 @@ def main():
     ap.add_argument('--target-lufs',type=float,default=-16.0,help='audio：成片混音响度目标（默认 -16；0=不做线性归一）')
     ap.add_argument('--workers',default=4,type=int)
     ap.add_argument('--allow-audit-issues',action='store_true',help='render：口播审计有 error 也放行（默认拦截：漏识别语音/重复字幕）')
+    ap.add_argument('--ranges',default=None,help='cut-noise：要剪掉的区间（母版秒），如 "15.42-15.59,32.10-32.28"')
     ap.add_argument('--asr-model',default='auto',help='transcribe：faster-whisper 模型目录（默认 auto 自动挑本机最大的多语种模型）')
     ap.add_argument('--glossary',default=None,help='transcribe：术语/台词文件（默认取工程 edit/lines.txt）')
     ap.add_argument('--port',default=0,type=int)
@@ -230,6 +287,10 @@ def main():
                 print(f"  [{x['severity']}] {x['type']:<19} {x.get('start',0.0):6.2f}–{x.get('end',0.0):6.2f}s  {x.get('detail','')}")
         except Exception as exc:
             print(f"[warn] 口播审计跳过：{exc}")
+        try:
+            noise_gate(p)
+        except Exception as exc:
+            print(f"[warn] 杂声候选跳过：{exc}")
     if a.action in ('init','plan'):
         from planner import plan
         rec=plan(p,style_id=a.style,history=a.history)
@@ -259,6 +320,8 @@ def main():
         from gaps import run as gaps_run
         _wt=p/'edit/word-timeline.json'
         gaps_run(p/'edit/rough_cut_v3.mp4',_wt if _wt.is_file() else None,1.0,p/'qa/gaps.json')
+    if a.action=='cut-noise':cut_noise(p,a)
+    if a.action=='noise':noise_gate(p)
     if a.action=='audit':
         rec=audit_gate(p,a,raise_on_fail=False)
         if rec['status']!='PASS': sys.exit(2)

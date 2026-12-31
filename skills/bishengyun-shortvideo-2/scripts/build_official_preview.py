@@ -309,6 +309,21 @@ HTML = r"""<!DOCTYPE html>
   #broll .br-no { display: flex; align-items: center; gap: 10px; font-family: Consolas, monospace; font-size: 17px; font-weight: 800; letter-spacing: 0.16em; color: #dff1ff; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
   #broll .br-no i { display: inline-block; width: 26px; height: 2px; background: #6ec1ff; box-shadow: 0 0 10px rgba(110,193,255,0.9); }
   #broll .br-credit { margin-top: 7px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: rgba(255,255,255,0.74); text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
+  /* 3.8.1 截图卡模式：自有素材（产品界面/门店实拍）不做全屏裁切，做成带标题的卡片，慢推+光扫 */
+  #broll.mode-card { background: radial-gradient(120% 78% at 50% 40%, #14233d 0%, #070b12 72%); }
+  #broll.mode-card .br-img, #broll.mode-card .br-shade { display: none; }
+  #broll .br-card { display: none; position: absolute; left: 30px; right: 30px; top: 50%; will-change: transform; }
+  #broll.mode-card .br-card { display: block; }
+  #broll .br-card-frame { position: relative; overflow: hidden; border-radius: 16px; border: 1.5px solid rgba(110,193,255,0.34); background: #0b1220; box-shadow: 0 30px 64px rgba(0,0,0,0.62), 0 0 0 1px rgba(0,0,0,0.45); }
+  #broll .br-card-frame img { display: block; width: 100%; height: auto; }
+  #broll .br-card-frame .br-sheen { top: -20%; height: 140%; }
+  #broll .br-card-cap { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+  #broll .br-card-cap b { font-size: 31px; font-weight: 900; letter-spacing: 0.02em; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,0.7); }
+  #broll .br-card-cap span { font-size: 17px; font-weight: 600; color: rgba(255,255,255,0.62); }
+  body.t-cream #broll.mode-card { background: radial-gradient(120% 78% at 50% 40%, #fff7ea 0%, #f3e6d2 72%); }
+  body.t-cream #broll .br-card-frame { border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 22px 44px rgba(90,60,25,0.18); }
+  body.t-cream #broll .br-card-cap b { color: #1E1F22; text-shadow: none; }
+  body.t-cream #broll .br-card-cap span { color: rgba(30,31,34,0.6); }
   #broll .br-cat { font-size: 19px; font-weight: 800; letter-spacing: 0.10em; color: #fff; padding: 6px 16px; border-radius: 999px; background: rgba(7,12,20,0.66); border: 1px solid rgba(110,193,255,0.55); white-space: nowrap; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
 
   #controls {
@@ -369,6 +384,33 @@ HTML = r"""<!DOCTYPE html>
   .v-takeover .tk-kicker .dot { width: 8px; height: 8px; border-radius: 50%; background: #6ec1ff; box-shadow: 0 0 10px rgba(110,193,255,0.9); }
   .v-takeover .tk-title { margin-top: 10px; font-size: 62px; font-weight: 900; line-height: 1.08; letter-spacing: 0.02em; color: #fff; white-space: nowrap; text-shadow: -2px 0 rgba(110,193,255,0.55), 2px 0 rgba(255,138,43,0.45), 0 6px 22px rgba(0,0,0,0.6); }
   .v-takeover .tk-code { margin-top: 10px; font-family: Consolas, monospace; font-size: 14px; letter-spacing: 0.16em; color: #6f8fb5; }
+  /* 3.8.1 新布局 ring：文字环绕 —— 关键词卡片沿圆环排布，绕中心徽章缓慢摆动旋转 */
+  .v-takeover .tk-board.ring { top: 50%; transform: translateY(-50%); height: 700px; }
+  .v-takeover .tk-board.ring .rg-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .v-takeover .tk-board.ring .rg-ring { position: absolute; left: -204px; top: -208px; width: 408px; height: 416px; border-radius: 50%; border: 2px dashed rgba(110,193,255,0.36); }
+  .v-takeover .tk-board.ring .rg-ring.r2 { left: -160px; top: -164px; width: 320px; height: 328px; border-style: solid; border-color: rgba(110,193,255,0.16); }
+  .v-takeover .tk-board.ring .rg-hub { position: absolute; left: 50%; top: 50%; width: 172px; height: 172px; margin: -86px 0 0 -86px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 34%, rgba(36,64,112,0.96), rgba(8,16,30,0.97)); border: 2px solid rgba(110,193,255,0.55); box-shadow: 0 0 48px rgba(47,125,244,0.38), inset 0 0 24px rgba(110,193,255,0.16); }
+  .v-takeover .tk-board.ring .rg-hub b { font-family: Consolas, monospace; font-size: 58px; font-weight: 900; color: #6ec1ff; line-height: 1; text-shadow: 0 0 18px rgba(110,193,255,0.6); }
+  .v-takeover .tk-board.ring .rg-hub span { margin-top: 8px; font-size: 15px; font-weight: 800; letter-spacing: 0.22em; color: rgba(255,255,255,0.72); }
+  .v-takeover .tk-board.ring .rg-slot { position: absolute; transform: translate(-50%,-50%); }
+  .v-takeover .tk-board.ring .rg-item { display: flex; align-items: center; padding: 10px 20px; border-radius: 999px; background: rgba(10,20,38,0.90); border: 1.5px solid rgba(110,193,255,0.46); box-shadow: 0 14px 30px rgba(0,0,0,0.5); white-space: nowrap; }
+  .v-takeover .tk-board.ring .rg-item .rg-no { margin-right: 10px; font-family: Consolas, monospace; font-size: 18px; font-weight: 800; color: #6ec1ff; }
+  .v-takeover .tk-board.ring .rg-item .tk-label { font-size: 28px; font-weight: 900; letter-spacing: 0.02em; color: #fff; }
+  /* 3.8.1 新布局 float：词卡漂浮 —— 错落斜排，逐张弹出后缓慢漂移 */
+  .v-takeover .tk-board.float { top: 0; left: 0; right: 0; bottom: 0; }
+  .v-takeover .tk-board.float .fl-item { position: absolute; display: flex; align-items: center; padding: 16px 28px; border-radius: 16px; background: rgba(10,20,38,0.86); border: 1.5px solid rgba(110,193,255,0.36); box-shadow: 0 18px 38px rgba(0,0,0,0.52); white-space: nowrap; }
+  .v-takeover .tk-board.float .fl-item .rg-no { margin-right: 12px; font-family: Consolas, monospace; font-size: 20px; font-weight: 800; color: #6ec1ff; }
+  .v-takeover .tk-board.float .fl-item .tk-label { font-size: 42px; font-weight: 900; letter-spacing: 0.02em; color: #fff; }
+  body.t-cream .v-takeover .tk-board.ring .rg-hub { background: radial-gradient(circle at 50% 34%, #fff, #f7ecda); border: 1.5px solid rgba(0,0,0,0.08); box-shadow: 0 16px 34px rgba(90,60,25,0.16); }
+  body.t-cream .v-takeover .tk-board.ring .rg-hub b { color: #E5533A; text-shadow: none; }
+  body.t-cream .v-takeover .tk-board.ring .rg-hub span { color: rgba(30,31,34,0.6); }
+  body.t-cream .v-takeover .tk-board.ring .rg-ring { border-color: rgba(229,83,58,0.35); }
+  body.t-cream .v-takeover .tk-board.ring .rg-item,
+  body.t-cream .v-takeover .tk-board.float .fl-item { background: #fff; border: 1px solid rgba(0,0,0,0.06); box-shadow: 0 16px 32px rgba(90,60,25,0.16); }
+  body.t-cream .v-takeover .tk-board.ring .rg-item .tk-label,
+  body.t-cream .v-takeover .tk-board.float .fl-item .tk-label { color: #1E1F22; }
+  body.t-cream .v-takeover .tk-board.ring .rg-item .rg-no,
+  body.t-cream .v-takeover .tk-board.float .fl-item .rg-no { color: #E5533A; }
   .v-takeover .tk-board { position: absolute; left: 46px; right: 46px; top: 318px; z-index: 5; }
   .v-takeover .tk-board.rows { display: flex; flex-direction: column; gap: 14px; }
   .v-takeover .tk-board.rows .tk-item { position: relative; height: 112px; display: flex; align-items: center; gap: 18px; padding: 0 22px; overflow: hidden; background: rgba(10,20,38,0.74); border: 1.5px solid rgba(110,193,255,0.28); border-radius: 10px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
@@ -659,6 +701,10 @@ HTML = r"""<!DOCTYPE html>
     <div id="broll">
       <img class="br-img" id="brollImg" alt="" />
       <div class="br-sheen" id="brollSheen"></div>
+      <div class="br-card" id="brCard">
+        <div class="br-card-frame"><img id="brCardImg" alt="" /><div class="br-sheen" id="brCardSheen"></div></div>
+        <div class="br-card-cap"><b id="brCardTitle"></b><span id="brCardDesc"></span></div>
+      </div>
       <div class="br-shade"></div>
       <div class="br-bar"></div>
       <div class="br-head">
@@ -734,6 +780,11 @@ const captionEl = document.getElementById('caption');
 const brollEl = document.getElementById('broll');
 const brollImg = document.getElementById('brollImg');
 const brollSheen = document.getElementById('brollSheen');
+const brCard = document.getElementById('brCard');
+const brCardImg = document.getElementById('brCardImg');
+const brCardSheen = document.getElementById('brCardSheen');
+const brCardTitle = document.getElementById('brCardTitle');
+const brCardDesc = document.getElementById('brCardDesc');
 const brNo = document.getElementById('brNo');
 const brCat = document.getElementById('brCat');
 const brCredit = document.getElementById('brCredit');
@@ -906,6 +957,27 @@ function buildNode(n){
             + '<span class="ps-text" style="font-size:' + fs + 'px"><span class="ps-outline">' + esc(it.label) + '</span><span class="ps-fill tk-label">' + esc(it.label) + '</span></span>'
             + '<span class="ps-ghost tk-ghost">' + ghost + '</span>'
             + '<span class="ps-underline"></span><span class="ps-sheen"></span></div>').join('')
+        + '</div>';
+    } else if (layout === 'ring'){
+      // 3.8.1 文字环绕：词条卡片绕中心徽章成环（半径 236px），绕环缓慢摆动 ±16°
+      const nn = Math.max(1, items.length);
+      const slots = items.map((it, i) => {
+        const ang = (-90 + i * 360 / nn) * Math.PI / 180;
+        const x = Math.round(192 * Math.cos(ang)), y = Math.round(196 * Math.sin(ang));
+        return '<div class="rg-slot" style="left:' + x + 'px;top:' + y + 'px"><div class="tk-item rg-item" data-i="' + i + '">'
+          + '<span class="rg-no">' + pad2(i + 1) + '</span><span class="tk-label">' + esc(it.label) + '</span></div></div>';
+      }).join('');
+      board = '<div class="tk-board ring"><div class="rg-orbit"><div class="rg-ring"></div><div class="rg-ring r2"></div>' + slots + '</div>'
+        + '<div class="rg-hub"><b>' + pad2(nn) + '</b><span>' + esc(cfg.hub || 'KEY POINTS') + '</span></div></div>';
+    } else if (layout === 'float'){
+      // 3.8.1 词卡漂浮：错落斜排（位置/角度固定表，可被 takeover.json 的 items[i].x/y/rot 覆盖）
+      const FL = [{x:46,y:236,r:-4},{x:286,y:372,r:3},{x:86,y:512,r:-2.5},{x:300,y:650,r:3.5},{x:130,y:786,r:-3}];
+      board = '<div class="tk-board float">'
+        + items.map((it, i) => {
+            const f = FL[i % FL.length]; const p = Object.assign({}, f, {x: it.x, y: it.y, r: it.rot});
+            return '<div class="tk-item fl-item" data-i="' + i + '" style="left:' + p.x + 'px;top:' + p.y + 'px">'
+              + '<span class="rg-no">' + pad2(i + 1) + '</span><span class="tk-label">' + esc(it.label) + '</span></div>';
+          }).join('')
         + '</div>';
     } else if (layout === 'ladder'){
       // 3.8.0 新布局：阶梯递进 —— 每条比上一条右移 46px、下沉 182px，序号大字 + 词条，逐级亮起
@@ -1492,6 +1564,39 @@ function animatePoster(el, cfg, items, s){
     if (i > 0) tl.to(items[i - 1], { autoAlpha: 0.32, duration: 0.3 }, rt);
   });
 }
+function animateRing(el, cfg, items, s, d){
+  // 3.8.1 文字环绕：圆环整体缓慢摆动（-16°→+16°），中心徽章弹出+呼吸，词卡在各自 reveal 时刻弹入
+  const orbit = el.querySelector('.rg-orbit'), hub = el.querySelector('.rg-hub');
+  const rings = el.querySelectorAll('.rg-ring');
+  if (orbit) tl.fromTo(orbit, { rotate: -16 }, { rotate: 16, duration: Math.max(1.2, d - 0.5), ease: 'sine.inOut' }, s + 0.3);
+  rings.forEach((rg, i) => {
+    tl.fromTo(rg, { scale: 0.86, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: 'power2.out' }, s + 0.42 + i * 0.1);
+    if (d > 2.4) tl.to(rg, { scale: 1.05, duration: 1.2, yoyo: true, repeat: Math.max(1, Math.floor((d - 1.2) / 1.2)) - 1, ease: 'sine.inOut' }, s + 0.9);
+  });
+  if (hub){
+    tl.fromTo(hub, { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.52, ease: 'back.out(2.1)' }, s + 0.46);
+    if (d > 2.2) tl.to(hub, { scale: 1.06, duration: 0.9, yoyo: true, repeat: Math.max(1, Math.floor((d - 1.4) / 1.8)) - 1, ease: 'sine.inOut' }, s + 1.2);
+  }
+  items.forEach((it, i) => {
+    const ic = (cfg.items || [])[i] || {};
+    const rt = (typeof ic.reveal === 'number') ? Math.max(s + 0.5, ic.reveal) : s + 0.9 + i * 0.32;
+    tl.fromTo(it, { autoAlpha: 0, scale: 0.45, y: 18 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.42, ease: 'back.out(2.0)' }, rt);
+    tl.to(it, { boxShadow: '0 0 0 3px rgba(255,179,71,0.55), 0 14px 30px rgba(0,0,0,0.5)', duration: 0.18, yoyo: true, repeat: 1, ease: 'sine.inOut' }, rt + 0.16);
+  });
+}
+function animateFloat(el, cfg, items, s, d){
+  // 3.8.1 词卡漂浮：各卡带固定倾角弹出，之后整段缓慢漂移（确定性：位移是 t 的线性函数）
+  const FL = [{x:46,y:236,r:-4},{x:286,y:372,r:3},{x:86,y:512,r:-2.5},{x:300,y:650,r:3.5},{x:130,y:786,r:-3}];
+  items.forEach((it, i) => {
+    const ic = (cfg.items || [])[i] || {};
+    const f = Object.assign({}, FL[i % FL.length], {x: ic.x, y: ic.y, r: ic.rot});
+    const rt = (typeof ic.reveal === 'number') ? Math.max(s + 0.5, ic.reveal) : s + 0.85 + i * 0.3;
+    tl.set(it, { rotate: f.r }, 0);
+    tl.fromTo(it, { autoAlpha: 0, y: 54, scale: 0.78, rotate: f.r - 7 }, { autoAlpha: 1, y: 0, scale: 1, rotate: f.r, duration: 0.44, ease: 'back.out(1.8)' }, rt);
+    const dx = (i % 2 === 0) ? 12 : -12, dy = (i % 3 === 0) ? -8 : 8;
+    tl.to(it, { x: dx, y: dy, duration: Math.max(0.8, d - (rt - s) - 0.2), ease: 'sine.inOut' }, rt + 0.44);
+  });
+}
 function animateTakeover(n, el, idx){
   const cfg = DATA.takeover.nodes[n.node_id];
   const s = n.start, e = n.end, d = e - s;
@@ -1533,6 +1638,8 @@ function animateTakeover(n, el, idx){
   }
 
   if (layout === 'deck') animateDeck(el, cfg, items, s);
+  else if (layout === 'ring') animateRing(el, cfg, items, s, d);
+  else if (layout === 'float') animateFloat(el, cfg, items, s, d);
   else if (layout === 'orbit') animateOrbit(el, cfg, items, s, d);
   else if (layout === 'terminal') animateTerminal(el, cfg, items, s, d);
   else if (layout === 'poster') animatePoster(el, cfg, items, s);
@@ -1577,7 +1684,7 @@ function animateTakeover(n, el, idx){
 
   tl.to([head, foot, backnum], { autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, exitAt);
   tl.to(el.querySelectorAll('.tk-item'), { autoAlpha: 0, y: -14, duration: 0.24, ease: 'power2.in', stagger: 0.025 }, exitAt);
-  tl.to(el.querySelectorAll('.dk-chips,.orb-hub,.orb-ring,.orb-link,.term-win'), { autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, exitAt);
+  tl.to(el.querySelectorAll('.dk-chips,.orb-hub,.orb-ring,.orb-link,.term-win,.rg-hub,.rg-ring,.rg-orbit'), { autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, exitAt);
   if (!PIP_ROUND){
     tl.to(pip, { autoAlpha: 0, scale: 0.7, duration: 0.28, ease: 'power2.in' }, exitAt);
     tl.to(mediaEl, { scale: 1, x: 0, y: 0, clipPath: clipFull, duration: outDur, ease: 'power3.inOut' }, exitAt + 0.06);
@@ -1801,28 +1908,37 @@ function updateBroll(t){
     return;
   }
   const b = items[cur];
+  const isCard = b.mode === 'card';
   if (cur !== _brollIdx){
     _brollIdx = cur;
-    brollImg.src = b.img;
+    brollEl.classList.toggle('mode-card', isCard);
+    if (isCard){ brCardImg.src = b.img; brCardTitle.textContent = b.title || ''; brCardDesc.textContent = b.desc || ''; }
+    else { brollImg.src = b.img; }
     brollSheen.style.opacity = '0';
-    brNo.textContent = 'B-ROLL ' + String(cur + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
+    brCardSheen.style.opacity = '0';
+    brNo.textContent = (isCard ? '自有素材 ' : 'B-ROLL ') + String(cur + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
     brCat.textContent = b.cat || '';
-    brCredit.textContent = b.credit ? ('素材 © ' + b.credit) : '';
+    brCredit.textContent = b.credit ? (isCard ? b.credit : ('素材 © ' + b.credit)) : '';
   }
   const u = (t - b.start) / (b.end - b.start);
   const op = Math.min(1, Math.min((t - b.start) / BROLL_FADE, (b.end - t) / BROLL_FADE));
   brollEl.style.visibility = 'visible';
   brollEl.style.opacity = Math.max(0, op).toFixed(3);
-  const sc = 1.045 + 0.075 * u;
-  const tx = -10 + 20 * u;
-  brollImg.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,0,0) scale(' + sc.toFixed(4) + ')';
-  // 3.5.0 light sweep (opus image light-sweep / glint): one soft anamorphic sheen crosses the photo per insert
   const sp = (t - b.start - 0.20) / 0.95;
-  if (sp > 0 && sp < 1){
-    brollSheen.style.opacity = Math.sin(Math.PI * sp).toFixed(3);
-    brollSheen.style.transform = 'translateX(' + (-320 + sp * 1500).toFixed(1) + 'px) skewX(-14deg)';
+  const sheenOn = sp > 0 && sp < 1;
+  if (isCard){
+    // 截图卡：整卡慢推 + 轻微上浮 + 光扫（不裁切画面，界面四边完整可见）
+    const sc = 1.0 + 0.055 * u;
+    const ty = -50 - 1.2 + 2.4 * u;
+    brCard.style.transform = 'translate3d(0,' + ty.toFixed(2) + '%,0) scale(' + sc.toFixed(4) + ')';
+    brCardSheen.style.opacity = sheenOn ? Math.sin(Math.PI * sp).toFixed(3) : '0';
+    if (sheenOn) brCardSheen.style.transform = 'translateX(' + (-320 + sp * 1100).toFixed(1) + 'px) skewX(-14deg)';
   } else {
-    brollSheen.style.opacity = '0';
+    const sc = 1.045 + 0.075 * u;
+    const tx = -10 + 20 * u;
+    brollImg.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,0,0) scale(' + sc.toFixed(4) + ')';
+    brollSheen.style.opacity = sheenOn ? Math.sin(Math.PI * sp).toFixed(3) : '0';
+    if (sheenOn) brollSheen.style.transform = 'translateX(' + (-320 + sp * 1500).toFixed(1) + 'px) skewX(-14deg)';
   }
   stage.classList.add('broll-on');
 }
@@ -2287,7 +2403,8 @@ window.__seekReady = function(t, dataUrl){
       tEl.textContent = target.toFixed(1) + ' / ' + DURATION.toFixed(1);
       if (PIPE && brollEl.style.visibility === 'visible') {
         // B-roll photo must be decoded before capture; otherwise wait 2 compositor frames.
-        const d = (brollImg.decode && !brollImg.complete) ? brollImg.decode().catch(() => {}) : Promise.resolve();
+        const activeImg = brollEl.classList.contains('mode-card') ? brCardImg : brollImg;
+        const d = (activeImg.decode && !activeImg.complete) ? activeImg.decode().catch(() => {}) : Promise.resolve();
         d.then(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))));
       } else {
         resolve(true);

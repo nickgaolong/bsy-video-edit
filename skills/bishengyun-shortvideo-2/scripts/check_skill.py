@@ -11,9 +11,9 @@ def main():
         require(test,msg)
         tests.append(msg)
     files=['SKILL.md','运行.bat','requirements.txt','NOTICE-hyperframes.md','NOTICE-opus-motion.md','runtime/gsap.min.js','templates/brand.json','templates/format.v5.json','templates/takeover.template.json','templates/styles.json','templates/content_brief.template.json','references/07-style-variation.md','references/08-source-guard-beauty.md','references/09-cream-editorial.md','references/10-opus-motions.md','models/mobilenetv2-12.onnx','models/synset.txt']
-    files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit asr_audit'.split()]
+    files+=['scripts/'+n+'.py' for n in 'asset_fetch asset_scan build_jianying_draft build_official_preview build_sfx_plan check_episode_diff check_skill core export_project ip_guard make_audio make_cover planner quality render_parallel rough serve_range stock studio transcribe vision style sfx_synth tighten beauty approx_words gaps subs_align avcheck sfxkit asr_audit noise_events own_assets'.split()]
     check(all((ROOT/f).is_file() for f in files),'文件清单')
-    check('3.8.0' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.8.0','版本一致')
+    check('3.8.1' in (ROOT/'SKILL.md').read_text(encoding='utf8') and read(ROOT/'templates/format.v5.json')['skill_version']=='3.8.1','版本一致')
     for f in ROOT.glob('templates/*.json'):read(f)
     check(read(ROOT/'templates/brand.json')['badge_num']=='320+','品牌资料与模板')
     scripts=ROOT/'scripts'
@@ -240,7 +240,7 @@ def main():
               "奶油包：圆角 PIP 底距 208（让位双行字幕）+ 新配方音效")
         _fmt5 = read(ROOT / "templates/format.v5.json")
         _lr = {x["id"]: x for x in _fmt5.get("layout_recipes", [])}
-        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14", "5.15", "5.16")
+        check(all(k in _lr for k in ("doc-mark", "key-card", "paper-strip")) and _fmt5["version"] in ("5.11", "5.12", "5.13", "5.14", "5.15", "5.16", "5.17")
               and any("opus-motion-library" in x.get("repo", "") for x in _fmt5.get("motion_sources", [])),
               "format 契约：3 个新配方 + opus 来源 + 5.11/5.12")
         _rp2 = (ROOT / "scripts/render_parallel.py").read_text(encoding="utf-8")
@@ -251,7 +251,7 @@ def main():
         check("深色风格使用奶油向配方" in _core and "'doc-mark','key-card','paper-strip'" in _core, "深色风格误用奶油向配方时 core.validate 给出 footage_match 风险警告")
         _diff = (ROOT / "scripts/check_episode_diff.py").read_text(encoding="utf-8")
         check('feat.setdefault("fp"' in _diff, "check_episode_diff：从目录读上期 episode_diff.json 时合并顶层 fp（不再永远基线不足）")
-        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14", "5.15", "5.16") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
+        check(read(ROOT / "templates/format.v5.json")["version"] in ("5.12", "5.13", "5.14", "5.15", "5.16", "5.17") and "gate_note" in read(ROOT / "templates/format.v5.json")["theme_cream"], "format 契约：cream 配方闸门口径说明 + 5.12/5.13")
 
         # ---- 3.2.0: ip_guard / tighten / beauty ----
         import numpy as _np
@@ -438,7 +438,45 @@ def main():
         check("audit_gate" in _st3 and "allow-audit-issues" in _st3 and "'audit'" in _st3 and "'transcribe'" in _st3 and "asr_audit.json" in _st3,
               "studio：render 前口播审计硬门 + audit/transcribe 动作")
         _fmt6 = read(ROOT / "templates/format.v5.json")
-        check(_fmt6["version"] == "5.16" and "ladder" in _fmt6["takeover"]["layouts"] and "asr_audit" in _fmt6, "format 契约 5.16：ladder / decor / asr_audit")
+        check(_fmt6["version"] == "5.17" and "ladder" in _fmt6["takeover"]["layouts"] and "asr_audit" in _fmt6 and "ring" in _fmt6["takeover"]["layouts"] and "float" in _fmt6["takeover"]["layouts"] and "noise_events" in _fmt6, "format 契约 5.17：ring/float / noise_events / broll card")
+
+        # ---- 3.8.1: 咳嗽候选 + cut-noise + 自有素材 + 截图卡 + ring/float 布局 ----
+        import numpy as _np
+        from noise_events import detect as _ndetect, cut_ranges as _ncut
+        _sr = 16000
+        _t = _np.arange(_sr * 3, dtype="float32") / _sr
+        _sig = (0.05 * _np.sin(2 * _np.pi * 220 * _t)).astype("float32")
+        _rng = _np.random.default_rng(7)
+        _a, _b = int(1.0 * _sr), int(1.22 * _sr)
+        _sig[_a:_b] += (0.35 * _rng.standard_normal(_b - _a)).astype("float32")
+        _ne = _ndetect(_sig, _sr)
+        check(any(e["kind"] == "cough" and abs(e["start"] - 1.0) < 0.12 and abs(e["dur"] - 0.22) < 0.12 for e in _ne["events"]),
+              "noise_events：白噪爆发(0.22s)夹在低音里 → 判为咳嗽候选")
+        _ne0 = _ndetect((0.05 * _np.sin(2 * _np.pi * 220 * _t)).astype("float32"), _sr)
+        check(not _ne0["events"], "noise_events：纯人声正弦不误报")
+        _cr = _ncut([{"start": 1.0, "end": 1.22}])
+        check(len(_cr) == 1 and _cr[0][0] <= 1.0 and _cr[0][1] >= 1.22, "noise_events：候选扩边成剪除区间")
+        from tighten import plan_cuts as _pcs
+        _kept, _rem = _pcs(10.0, [(4.0, 4.8)], max_pause=0.38, keep=0.28, drop=[(2.0, 2.4)])
+        check(any(abs(a - 2.0) < 0.01 and abs(b - 2.4) < 0.01 for a, b in _rem) and all(not (a < 2.3 and b > 2.1) for a, b in _kept),
+              "tighten：drop 区间整段剪除（并在 kept 里剔除）")
+        _k0, _r0 = _pcs(10.0, [(4.0, 6.0)], max_pause=0.0, keep=0.0, drop=[(2.0, 2.4)])
+        check(len(_r0) == 1 and abs(_r0[0][0] - 2.0) < 0.01, "tighten：max_pause=0 只剪 drop、不动停顿（cut-noise 走这条路）")
+        from own_assets import match as _omatch
+        _oi = [dict(file="a.png", title="t", keywords=["效果图", "构思"]), dict(file="b.png", title="t2", keywords=["OCR"])]
+        _ob, _oh = _omatch("你连构思一张这样的像样的效果图", _oi)
+        check(_ob and _ob["file"] == "a.png" and len(_oh) == 2, "own_assets：字幕命中关键词最多的自有素材优先")
+        _bp4 = (ROOT / "scripts/build_official_preview.py").read_text(encoding="utf-8")
+        check("layout === 'ring'" in _bp4 and "animateRing" in _bp4 and "layout === 'float'" in _bp4 and "animateFloat" in _bp4,
+              "接管新布局：ring（文字环绕词卡绕徽章）+ float（词卡错落漂浮）")
+        check("mode-card" in _bp4 and "brCardImg" in _bp4 and "br-card-cap" in _bp4, "B-roll 截图卡：自有素材不裁界面，居中卡片+标题说明+光扫")
+        _core3 = (ROOT / "scripts/core.py").read_text(encoding="utf-8")
+        check("'ring':(2,4)" in _core3 and "'float':(2,5)" in _core3, "core.validate：ring 2-4 / float 2-5")
+        _st4 = (ROOT / "scripts/studio.py").read_text(encoding="utf-8")
+        check("cut-noise" in _st4 and "def cut_noise" in _st4 and "def noise_gate" in _st4 and "'noise'" in _st4 and "noise_sheet.jpg" in _st4,
+              "studio：cut-noise 剪复核区间（重排 SRT/词轴）+ noise 候选与联系表")
+        _pl4 = (ROOT / "scripts/planner.py").read_text(encoding="utf-8")
+        check("own_items" in _pl4 and "mode='card'" in _pl4 and "_own_match" in _pl4, "planner：自有素材优先于图库，写成 mode=card 截图卡")
 
         if a.integration:
             src=p/'src.mp4'

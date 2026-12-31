@@ -219,6 +219,13 @@ def plan(p, style_id=None, history=None):
     index = read(p / 'assets/index.json', {'assets': []})
     pool = [x for x in index['assets'] if x.get('review') == 'approved' and x['kind'] == 'image' and x.get('credit')]
     pool.sort(key=lambda x: x.get('source') != 'local')
+    # 3.8.1 自有素材（产品截图/门店实拍/案例图）：优先于图库；命中 manifest 关键词就用，做成截图卡不裁界面
+    own_items = []
+    try:
+        from own_assets import install as _own_install, match as _own_match
+        own_items = _own_install(p)
+    except Exception as _exc:
+        print('[warn] 自有素材接入跳过：%s' % _exc)
 
     broll_cfg = pack.get('broll') or {}
     budget = float(broll_cfg.get('budget', 0.12))
@@ -279,6 +286,22 @@ def plan(p, style_id=None, history=None):
             continue
         if e - s < 1.4 or s - last < 1.3 or re.search('我自己|我当时|说实话|我也经历', t):
             continue
+        if own_items and s >= 2.4 and e - s >= 1.2 and s - last >= 1.3 and spent + broll_sec <= duration * budget:
+            oit, hits = _own_match(t, own_items)
+            if oit and oit['sha256'] not in used_sha:
+                img = 'assets/own/' + oit['file']
+                src = local(p / 'assets/own', oit['file'])
+                target = local(p / 'preview', img)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if not target.exists():
+                    shutil.copy2(src, target)
+                shots.append(dict(id='br-' + str(i), start=s, end=min(s + broll_sec, duration), img=img, mode='card',
+                                  cat='自有素材', credit=oit['credit'], title=oit['title'], desc=oit['desc'], note=t))
+                row.update(choice='自有素材截图卡', reason='口播命中自有素材关键词：' + '/'.join(hits[:3]), img=img)
+                used_sha.add(oit['sha256'])
+                spent += broll_sec
+                last = s + broll_sec
+                continue
         if topic and s >= 2.4 and e - s >= 1.4 and spent + broll_sec <= duration * budget:
             for x in pool:
                 if topic not in x.get('approved_tags', []) or x['sha256'] in used_sha:

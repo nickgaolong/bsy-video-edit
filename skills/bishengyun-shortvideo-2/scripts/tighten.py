@@ -78,12 +78,13 @@ def _is_protected(a: float, b: float, protect: list[tuple[float, float]] | None)
 
 def plan_cuts(duration: float, silences: list[tuple[float, float]], max_pause: float = 0.38,
               keep: float = 0.28, edge: float = 0.0,
-              protect: list[tuple[float, float]] | None = None) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+              protect: list[tuple[float, float]] | None = None,
+              drop: list[tuple[float, float]] | None = None) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
     """Return (kept_ranges, removed_ranges).  A pause > max_pause is shortened to `keep` seconds.
     Pauses overlapping `protect` (source seconds; a blessing/punchline you want to keep breathing) are left alone."""
     cuts = []
     for a, b in silences:
-        if b - a <= max_pause:
+        if max_pause <= 0 or b - a <= max_pause:  # 3.8.1: max_pause<=0 = 不压停顿，只剪 drop 区间
             continue
         if _is_protected(a, b, protect):
             continue
@@ -96,6 +97,11 @@ def plan_cuts(duration: float, silences: list[tuple[float, float]], max_pause: f
             c1 = b - keep / 2.0 - edge
         if c1 - c0 > 0.05:
             cuts.append((round(c0, 3), round(c1, 3)))
+    # 3.8.1: 额外剪除区间（咳嗽/清嗓/口误等，复核确认后传入），原样并入切点
+    for a, b in drop or []:
+        a, b = max(0.0, float(a)), min(duration, float(b))
+        if b - a > 0.03:
+            cuts.append((round(a, 3), round(b, 3)))
     cuts.sort()
     merged = []
     for a, b in cuts:
@@ -188,14 +194,15 @@ def render_kept(src: Path, out: Path, kept: list[tuple[float, float]], info: dic
 def tighten(src: Path, out: Path, *, srt: Path | None = None, srt_out: Path | None = None,
             max_pause: float = 0.38, keep: float = 0.28, noise_db: float = -32.0,
             report: Path | None = None, crf: int = 16,
-            protect: list[tuple[float, float]] | None = None) -> dict:
+            protect: list[tuple[float, float]] | None = None,
+            drop: list[tuple[float, float]] | None = None) -> dict:
     src, out = Path(src), Path(out)
     info = probe(src)
     if not info["audio"]:
         raise ValueError("母版没有音轨，无法检测停顿")
     sil = detect_silence(src, noise_db, min_d=max(0.22, max_pause * 0.55))
     n_protect = sum(1 for a, b in sil if b - a > max_pause and _is_protected(a, b, protect))
-    kept, removed = plan_cuts(info["duration"], sil, max_pause=max_pause, keep=keep, protect=protect)
+    kept, removed = plan_cuts(info["duration"], sil, max_pause=max_pause, keep=keep, protect=protect, drop=drop)
     if not removed:
         # nothing to cut: copy through
         if src.resolve() != out.resolve():
@@ -209,7 +216,8 @@ def tighten(src: Path, out: Path, *, srt: Path | None = None, srt_out: Path | No
            "before_s": round(info["duration"], 3), "after_s": round(new_dur, 3),
            "saved_s": round(info["duration"] - new_dur, 3),
            "removed": [[a, b] for a, b in removed], "kept": [[a, b] for a, b in kept],
-           "protect": [[a, b] for a, b in (protect or [])], "protected_skipped": n_protect}
+           "protect": [[a, b] for a, b in (protect or [])], "protected_skipped": n_protect,
+           "drop": [[round(float(a), 3), round(float(b), 3)] for a, b in (drop or [])]}
     if srt and srt_out:
         cues = parse_srt(Path(srt).read_text(encoding="utf-8-sig"))
         Path(srt_out).write_text(retime_srt(cues, kept, new_dur), encoding="utf-8")
@@ -234,12 +242,13 @@ def main():
     ap.add_argument("--report", type=Path)
     ap.add_argument("--crf", type=int, default=16)
     ap.add_argument("--protect", default=None, help="不压这些时间处的停顿（包袱/煽情留气口）：\"12.3,45.6-47.0\"（源视频秒）")
+    ap.add_argument("--drop", default=None, help="额外整段剪除（咳嗽/清嗓/口误，复核后给）：\"15.42-15.59\"（源视频秒）")
     a = ap.parse_args()
     if bool(a.srt) != bool(a.srt_out):
         sys.exit("--srt 与 --srt-out 需同时给出")
     rec = tighten(a.src, a.out, srt=a.srt, srt_out=a.srt_out, max_pause=a.max_pause,
                   keep=a.keep, noise_db=a.noise_db, report=a.report, crf=a.crf,
-                  protect=parse_protect(a.protect))
+                  protect=parse_protect(a.protect), drop=parse_protect(a.drop))
     print(f"TIGHTEN_OK {rec['before_s']:.2f}s -> {rec['after_s']:.2f}s (saved {rec['saved_s']:.2f}s, cuts {len(rec['removed'])})"
           + (f" protected={rec['protected_skipped']}" if rec.get("protected_skipped") else ""))
 
